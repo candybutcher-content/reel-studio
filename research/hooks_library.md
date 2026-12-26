@@ -1,8 +1,8 @@
 # Hook library
 
-Every hook found in the 16 Instagram posts and 10 repos (2026-11-04), grouped by family. `__` is the slot to fill. Source in brackets: a reel/post id (notes in `research/reels/`) or a repo (notes in `research/repos/`). Rules for using them are in `docs/reel_rules.md`, section 1.
+Every hook found in the 16 Instagram posts and 10 repos (2026-11-04), grouped by family. `__` is the slot to fill. Source in brackets: a reel/post id (notes in `reels/research/`) or a repo (notes in `research/repos/`). Rules for using them are in `reels/reel_rules.md`, section 1.
 
-The 100 fill-in prompts in carousel `De616YLEcJ2` are listed in full in `research/reels/carousels.md`. Most of them are covered by the families below.
+The 100 fill-in prompts in carousel `De616YLEcJ2` are listed in full in `reels/research/carousels.md`. Most of them are covered by the families below.
 
 ## Spoken opening hooks
 
