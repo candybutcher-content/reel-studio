@@ -12,6 +12,8 @@ import pytest
 from editor.board import digest, draft, progress, resolve
 from editor.cloud import pack, unpack
 from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline
+from editor.plan import guess_words
+from editor.project import ROOT, load
 from editor.render import supervise
 from editor.server import make_server
 
@@ -239,3 +241,13 @@ def test_cloud_bundle_and_results(tmp_path):
         unpack(tmp_path, zipped(**{"cut.json": "new"}), "render", True)
     unpack(tmp_path, zipped(**{"out/final.mp4": "video"}), "render", False)
     assert (tmp_path / "out" / "final.mp4").read_text() == "video"
+
+
+@pytest.mark.parametrize("reel", [p.parent.name for p in (ROOT / "reels").glob("*/board.json")])
+def test_reel_boards_match_their_scripts(reel):
+    ws = guess_words((ROOT / "reels" / reel / "script.txt").read_text(encoding="utf-8"))
+    assert all(a["s"] < a["e"] <= b["s"] for a, b in zip(ws, ws[1:]))
+    frames = round((ws[-1]["e"] + 0.4) * 30)
+    beats, problems = resolve(load(ROOT / "reels" / reel / "board.json"), {"words": ws, "clips": [{"from": 0, "frames": frames, "src": 0}], "frames": frames})
+    assert not problems
+    assert sum(b["frames"] for b in beats) == frames

@@ -1,0 +1,384 @@
+{
+ "style": "poster",
+ "checklist": [
+  "API",
+  "MCP",
+  "SKILL",
+  "PLUGIN",
+  "AGENT"
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "anchor": "Skills, plugins, MCPs",
+   "layout": "face",
+   "visual": {
+    "type": "slam",
+    "props": {
+     "lines": [
+      "5 AI WORDS",
+      "1 PIZZA BILL"
+     ]
+    },
+    "cues": [
+     "skills",
+     "APIs"
+    ]
+   },
+   "zoom": 1.0,
+   "sfx": [
+    {
+     "name": "thud"
+    }
+   ],
+   "motion": "you drop the pizza box on the desk on the first frame"
+  },
+  {
+   "id": "one-bill",
+   "anchor": "One pizza bill",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "pizza",
+     "strong": "One pizza bill"
+    }
+   },
+   "field": "accent",
+   "captions": false,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "the pizza spins in over a black disc"
+  },
+  {
+   "id": "the-job",
+   "anchor": "Five of us",
+   "layout": "mix",
+   "visual": {
+    "type": "number",
+    "props": {
+     "value": 1250,
+     "before": "₹",
+     "label": "split five ways"
+    },
+    "cues": [
+     "split"
+    ]
+   },
+   "field": "paper",
+   "sfx": [
+    {
+     "name": "pop",
+     "on": "split"
+    }
+   ],
+   "motion": "the bill counts up to 1,250",
+   "missing": "the real bill total, if it is not 1,250"
+  },
+  {
+   "id": "api",
+   "anchor": "Gmail has an API",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "door",
+     "strong": "a door"
+    }
+   },
+   "field": "paper",
+   "captions": false,
+   "ticks": 1,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "the door swings in on the word door"
+  },
+  {
+   "id": "doors-differ",
+   "anchor": "But every app's",
+   "layout": "face",
+   "zoom": 1.22,
+   "motion": "lean in"
+  },
+  {
+   "id": "mcp",
+   "anchor": "So MCP is",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "plug",
+     "strong": "one standard plug"
+    }
+   },
+   "field": "ink",
+   "captions": false,
+   "ticks": 2,
+   "sfx": [
+    {
+     "name": "pop",
+     "on": "plug"
+    }
+   ],
+   "motion": "the plug drops in"
+  },
+  {
+   "id": "connector",
+   "anchor": "Someone wraps",
+   "layout": "mix",
+   "visual": {
+    "type": "list",
+    "props": {
+     "items": [
+      "Gmail, wrapped once",
+      "Claude can send mail"
+     ],
+     "ticks": true
+    },
+    "cues": [
+     "wraps",
+     "Claude"
+    ]
+   },
+   "field": "ink",
+   "sfx": [
+    {
+     "name": "click",
+     "on": "Claude"
+    }
+   ],
+   "motion": "both lines tick",
+   "missing": "screen recording: Claude settings, Gmail connector switched on"
+  },
+  {
+   "id": "still-lost",
+   "anchor": "But Claude still",
+   "layout": "face",
+   "zoom": 1.12,
+   "motion": "shrug"
+  },
+  {
+   "id": "skill",
+   "anchor": "A skill is",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "recipe",
+     "strong": "a recipe file"
+    }
+   },
+   "field": "paper",
+   "captions": false,
+   "ticks": 3,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "the recipe pad swings in"
+  },
+  {
+   "id": "rules",
+   "anchor": "Round up",
+   "layout": "full",
+   "visual": {
+    "type": "list",
+    "props": {
+     "items": [
+      "Round up",
+      "Add my UPI ID",
+      "Roast extra cheese"
+     ],
+     "ticks": true
+    },
+    "cues": [
+     "round",
+     "add",
+     "roast"
+    ]
+   },
+   "title": "SKILL.md",
+   "field": "paper",
+   "sfx": [
+    {
+     "name": "tick",
+     "on": "round"
+    },
+    {
+     "name": "tick",
+     "on": "add"
+    },
+    {
+     "name": "pop",
+     "on": "roast"
+    }
+   ],
+   "motion": "each rule ticks as you say it",
+   "missing": "screen recording: the real SKILL.md"
+  },
+  {
+   "id": "plugin",
+   "anchor": "A plugin is",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "pizzabox",
+     "strong": "the box"
+    }
+   },
+   "field": "accent",
+   "captions": false,
+   "ticks": 4,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "the open box lands"
+  },
+  {
+   "id": "agent",
+   "anchor": "And the agent",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "robot",
+     "strong": "Claude actually doing it"
+    }
+   },
+   "field": "ink",
+   "captions": false,
+   "ticks": 5,
+   "sfx": [
+    {
+     "name": "rise"
+    }
+   ],
+   "motion": "the worker holds up an email"
+  },
+  {
+   "id": "run",
+   "anchor": "Reads the bill",
+   "layout": "mix",
+   "visual": {
+    "type": "list",
+    "props": {
+     "items": [
+      "Reads the bill",
+      "Follows the recipe",
+      "Sends 5 emails"
+     ],
+     "ticks": true
+    },
+    "cues": [
+     "reads",
+     "follows",
+     "sends"
+    ]
+   },
+   "field": "ink",
+   "sfx": [
+    {
+     "name": "tick",
+     "on": "reads"
+    },
+    {
+     "name": "tick",
+     "on": "follows"
+    },
+    {
+     "name": "ding",
+     "on": "sends"
+    }
+   ],
+   "motion": "three ticks, one per verb",
+   "missing": "screen recording: one real run in Claude Code"
+  },
+  {
+   "id": "cheat-sheet",
+   "anchor": "API is the door",
+   "layout": "full",
+   "visual": {
+    "type": "cheat",
+    "props": {
+     "rows": [
+      {
+       "prop": "door",
+       "word": "API",
+       "means": "the door"
+      },
+      {
+       "prop": "plug",
+       "word": "MCP",
+       "means": "the plug"
+      },
+      {
+       "prop": "recipe",
+       "word": "Skill",
+       "means": "the recipe"
+      },
+      {
+       "prop": "pizzabox",
+       "word": "Plugin",
+       "means": "the box"
+      },
+      {
+       "prop": "robot",
+       "word": "Agent",
+       "means": "the worker"
+      }
+     ]
+    },
+    "cues": [
+     "API",
+     "MCP",
+     "skill",
+     "plugin",
+     "agent"
+    ]
+   },
+   "field": "paper",
+   "captions": false,
+   "motion": "one row lights up per sentence"
+  },
+  {
+   "id": "comment",
+   "anchor": "Comment STACK",
+   "layout": "face",
+   "visual": {
+    "type": "follow",
+    "props": {
+     "before": "Comment",
+     "after": "STACK"
+    },
+    "cues": [
+     "STACK"
+    ]
+   },
+   "zoom": 1.0,
+   "sfx": [
+    {
+     "name": "ding",
+     "on": "STACK"
+    }
+   ],
+   "motion": "point down at the comments"
+  },
+  {
+   "id": "sign-off",
+   "anchor": "And I will",
+   "layout": "face",
+   "zoom": 1.15,
+   "motion": "hand back on the box, same pose as the first frame"
+  }
+ ]
+}
