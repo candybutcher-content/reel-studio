@@ -1,0 +1,6 @@
+{
+  "colors": { "ink": "#17100B", "paper": "#FBEFE3", "accent": "#D97757", "accentLight": "#F2A98A", "alert": "#FF3B30" },
+  "fonts": { "display": "Tanker, Impact, sans-serif", "body": "Satoshi, 'Segoe UI', sans-serif" },
+  "captions": { "size": 66, "words": 3, "y": { "face": 1290, "mix": 1215, "full": 1480 } },
+  "motion": { "damping": 15, "stiffness": 220 }
+}

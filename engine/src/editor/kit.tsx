@@ -1,0 +1,45 @@
+import type { CSSProperties, FC, ReactNode } from "react";
+import { spring } from "remotion";
+
+export const FPS = 30;
+export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+export type Layout = "face" | "mix" | "full";
+export type Style = {
+  colors: { ink: string; paper: string; accent: string; accentLight: string; alert: string };
+  fonts: { display: string; body: string };
+  captions: { size: number; words: number; y: Record<Layout, number> };
+  motion: { damping: number; stiffness: number };
+};
+export type Word = { w: string; s: number; e: number };
+export type Clip = { from: number; frames: number; src: number; fadeIn: boolean; fadeOut: boolean };
+export type BeatProps = {
+  media: string;
+  frames: number;
+  clips: Clip[];
+  words: Word[];
+  layout: Layout;
+  zoom: number;
+  title: string;
+  visual: { type: string; props?: Record<string, unknown>; cues: number[] } | null;
+  sfx: { name: string; at: number; volume: number }[];
+  checklist: { items: string[]; before: number; after: number } | null;
+  clock: number | null;
+  style: Style;
+};
+export type VisualProps<P> = { props: P; cues: number[]; f: number; frames: number; style: Style; media: string };
+
+export const pop = (f: number, at: number, style: Style) =>
+  spring({ frame: f - at, fps: FPS, config: { ...style.motion, mass: 0.6 } });
+export const typed = (f: number, at: number, text: string, perSecond = 26) =>
+  text.slice(0, Math.max(0, Math.floor(((f - at) / FPS) * perSecond)));
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export const Display: FC<{ style: Style; size: number; color?: string; css?: CSSProperties; children: ReactNode }> = ({ style, size, color, css, children }) => (
+  <div style={{ fontFamily: style.fonts.display, fontSize: size, lineHeight: 1, letterSpacing: "0.02em", color: color ?? style.colors.paper, textAlign: "center", ...css }}>
+    {children}
+  </div>
+);
+// Picks a size that keeps the longest word of a headline inside the given width.
+export const fit = (text: string, width: number, max: number) =>
+  Math.min(max, Math.floor(width / (Math.max(...text.split(/\s+/).map((w) => w.length), 1) * 0.5)));
