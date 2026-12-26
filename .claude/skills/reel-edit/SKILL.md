@@ -1,0 +1,98 @@
+---
+name: reel-edit
+description: Edit a recorded talking-head take into a finished vertical reel with this repo's editor - rough cut, review player, storyboard, per-beat render, notes and revisions. Use when the user says "/reel-edit", gives raw footage to edit, or asks to change a beat, trim, caption or graphic in a reel project.
+---
+
+# reel-edit
+
+Input: a project name and raw footage (one take, or several clips that play in file-name order).
+Output: `projects/<name>/out/final.mp4`, 1080x1920 at 30 fps.
+
+Run every command from the repo root as `uv run python -m editor <command> <name>`. Everything in `projects/` is ignored by git. Never commit footage, and never change the files in `raw/`.
+
+There are three checkpoints where you stop and wait for the user: the rough cut, the storyboard and the final. Do not skip one unless they say so.
+
+## 0. Setup (once per machine)
+
+`uv sync`, then `npm install` in `engine/`, then `uv run python tools/fetch_fonts.py`. `ffmpeg` and Node must be on PATH.
+
+## 1. Project
+
+`new <name>` makes `raw/`, `references/` and `broll/`. Copy the footage into `raw/`. If there is a script, save its spoken words as plain text in `script.txt`: captions then use the script's spelling with the footage's timing. If the user names a reel folder such as `reels/05-hinge/`, take the script and the beat plan from its `script.md`.
+
+## 2. Rough cut (checkpoint)
+
+`cut <name>` normalizes the footage, transcribes it, and writes `words.json` and `cut.json`. It drops dead air, filler and earlier takes of a repeated line.
+
+Read the printed list yourself before showing it:
+- A line marked `retake` that is not a repeat: set `keep` to true.
+- A false start or a repeat it missed: set `keep` to false with a `reason`.
+- Names heard wrong ("cloud" for "Claude"): fix `w` in `words.json`. Leave the times alone.
+
+Then start `play <name> --no-open` in the background and give the user the address. They drop, restore, split and trim there, and it saves to `cut.json`. `cut` refuses to overwrite that file; `--force` throws their trims away, so ask first.
+
+## 3. Storyboard (checkpoint)
+
+This can start while the user reviews the cut. `board <name>` writes a plain first `board.json` with one beat per sentence. Replace its beats with a real plan, following `docs/reel_rules.md` (sections 4 to 6 and 11), then run `board <name>` again and fix every `PROBLEM` line. `stills <name>` renders one still per beat for the player's Storyboard tab.
+
+```json
+{
+  "style": "clay",
+  "stopwatch": true,
+  "checklist": ["See the screen", "Tap the buttons"],
+  "beats": [
+    {
+      "id": "blocked",
+      "anchor": "But the app blocks",
+      "layout": "full",
+      "title": "NO SCREENSHOTS",
+      "visual": {"type": "media", "props": {"src": "broll/blocked.mp4", "mark": [20, 70, 60, 12]}, "cues": ["blocks"]},
+      "sfx": [{"name": "shutter", "on": "blocks"}],
+      "ticks": 1,
+      "motion": "the toast gets circled",
+      "missing": ""
+    }
+  ]
+}
+```
+
+- `id`: stable. Never rename one that has been reviewed; notes point to it.
+- `anchor`: the beat's opening words, exactly as spoken. The beat starts there and runs until the next one, so trims move it along.
+- `layout`: `face`, `mix` (graphic above, face in a box) or `full` (graphic only). Rotate them, and change something at least every 3 s.
+- `zoom`: face framing, 1.0 to 1.4.
+- `cues`: words spoken in this beat. Each one times the next element of the visual.
+- `ticks`: how many checklist items are done once this beat ends.
+- `motion`: what will move, in plain words, for the reviewer.
+- `missing`: footage the user still has to record. Always flag it instead of faking a real screen.
+
+Visuals live in `engine/src/visuals/`, one file each:
+
+| type | props |
+|---|---|
+| `slam` | `lines`, `accent` (index of the coloured line) |
+| `list` | `items`, `ticks` |
+| `number` | `value`, `before`, `after`, `label` |
+| `prompt` | `text`, `reply`, `speed` |
+| `media` | `src` (a path inside the project), `from` in seconds, `fit`, `width`, `height`, `mark` as [x, y, w, h] in percent |
+| `versus` | `left` and `right` with `title` and `lines`, `winner` |
+| `follow` | `before`, `after` |
+
+If a beat needs something else, add a file there with a default export that takes `VisualProps` from `../editor/kit`. It is picked up by name. `engine/src/reels/` holds the hand-built graphics of reels 1, 2 and 5 to borrow from. Sounds are in `engine/public/sfx/`; section 6 of the rules gives each one its job.
+
+Stop for approval of the stills before rendering.
+
+## 4. Render (checkpoint)
+
+`render <name>` renders each beat as its own clip, joins them, and checks the frame count and the audio and video lengths. Clips are cached by content: a change to one beat renders only that beat. Changing a style, or a file in `engine/src/editor/`, renders all of them.
+
+Rendering uses the CPU. Ask before starting it on the user's own computer. `REEL_CONCURRENCY=1` makes it lighter.
+
+Look at the result yourself before handing it over: extract a frame sheet with ffmpeg and check it against section 10 of the rules.
+
+## 5. Revisions
+
+The user leaves timestamped notes in the player. `notes <name>` prints the open ones with their beat. Change only what each note asks, run `render`, report which beats were rendered, and set `done` to true in `notes.json`.
+
+## 6. After approval
+
+Offer to save the look: copy `styles/clay.json` to `styles/<style name>.json` with this reel's colours, fonts, caption position and motion. Offer to keep any new visual that would suit other reels. Footage, notes and boards stay in the project.
