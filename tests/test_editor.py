@@ -1,13 +1,16 @@
+import io
 import json
 import sys
 import threading
 import urllib.error
 import urllib.request
+import zipfile
 
 import numpy as np
 import pytest
 
 from editor.board import digest, draft, progress, resolve
+from editor.cloud import pack, unpack
 from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline
 from editor.render import supervise
 from editor.server import make_server
@@ -211,3 +214,26 @@ def test_render_resumes_after_a_crash_and_a_hang(tmp_path):
 def test_render_gives_up_when_nothing_moves(tmp_path):
     with pytest.raises(SystemExit, match="2 times in a row"):
         supervise([sys.executable, "-c", "raise SystemExit(1)"], tmp_path, lambda: 1, tries=2)
+
+
+def zipped(**files):
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return data.getvalue()
+
+
+def test_cloud_bundle_and_results(tmp_path):
+    for name in ("raw/a.mp4", "broll/b.png", "cut.json", "notes.json"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text("mine")
+    assert zipfile.ZipFile(io.BytesIO(pack(tmp_path, "render"))).namelist() == ["cut.json", "broll/b.png"]
+    assert zipfile.ZipFile(io.BytesIO(pack(tmp_path, "cut"))).namelist() == []
+    with pytest.raises(SystemExit, match="trims"):
+        unpack(tmp_path, zipped(**{"cut.json": "new"}), "cut", False)
+    assert (tmp_path / "cut.json").read_text() == "mine"
+    with pytest.raises(SystemExit, match="unexpected"):
+        unpack(tmp_path, zipped(**{"cut.json": "new"}), "render", True)
+    unpack(tmp_path, zipped(**{"out/final.mp4": "video"}), "render", False)
+    assert (tmp_path / "out" / "final.mp4").read_text() == "video"

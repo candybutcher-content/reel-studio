@@ -2,6 +2,7 @@ import argparse
 import webbrowser
 
 from .board import draft
+from .cloud import fetch, send
 from .cut import autocut, tighten
 from .media import ingest, read_wav, transcribe
 from .project import FPS, load, open_project, save
@@ -92,6 +93,20 @@ def cmd_notes(project, args):
             print(f"[{n['view']} {n['t']:.2f}s {n['beat']}] {n['text']}")
 
 
+def cmd_cloud(project, args):
+    if args.step != "cut":
+        need(project, "cut.json", "board.json")
+        *_, problems = build(project)
+        report(problems)
+        if problems and not args.force:
+            raise SystemExit("fix the problems above, or pass --force to send without them")
+    send(project, args.step, args.force)
+
+
+def cmd_pull(project, args):
+    fetch(project, args.force)
+
+
 def report(problems):
     for p in problems:
         print(f"PROBLEM {p}")
@@ -101,15 +116,18 @@ def main():
     parser = argparse.ArgumentParser(prog="python -m editor")
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name, fn in [("new", cmd_new), ("cut", cmd_cut), ("play", cmd_play), ("board", cmd_board),
-                     ("stills", cmd_stills), ("render", cmd_render), ("notes", cmd_notes)]:
+                     ("stills", cmd_stills), ("render", cmd_render), ("notes", cmd_notes),
+                     ("cloud", cmd_cloud), ("pull", cmd_pull)]:
         p = sub.add_parser(name)
         p.add_argument("project")
         p.set_defaults(fn=fn)
-        if name in ("cut", "board", "render"):
+        if name in ("cut", "board", "render", "cloud", "pull"):
             p.add_argument("--force", action="store_true")
         if name == "cut":
             p.add_argument("--model", default="small")
             p.add_argument("--prompt", default="Claude, Claude Code, Anthropic, MCP, AI agents.")
+        if name == "cloud":
+            p.add_argument("step", choices=["cut", "stills", "render"])
         if name == "play":
             p.add_argument("--port", type=int, default=8790)
             p.add_argument("--no-open", action="store_true")
