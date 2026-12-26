@@ -42,15 +42,15 @@ def footage():
        "-frames:v", "77", "-t", "2.566667", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", P / "raw" / "02-tail.mp4")
 
 
-def board(title, opening):
+def board(title, said):
     return {"style": "clay", "stopwatch": True, "checklist": ["Problems", "Fix"], "beats": [
-        {"id": "hook", "anchor": " ".join(opening[:2]), "layout": "face", "motion": "two words slam in", "sfx": [{"name": "boom"}],
-         "visual": {"type": "slam", "props": {"lines": ["OPENERS ON", "AUTOPILOT"]}, "cues": [opening[1], opening[2]]}},
-        {"id": "three", "anchor": "There were", "layout": "mix", "sfx": [{"name": "whoosh"}], "ticks": 1,
+        {"id": "hook", "anchor": " ".join(said[0][:2]), "layout": "face", "motion": "two words slam in", "sfx": [{"name": "boom"}],
+         "visual": {"type": "slam", "props": {"lines": ["OPENERS ON", "AUTOPILOT"]}, "cues": said[0][1:3]}},
+        {"id": "three", "anchor": " ".join(said[1][:2]), "layout": "mix", "sfx": [{"name": "whoosh"}], "ticks": 1,
          "visual": {"type": "number", "props": {"value": 3, "label": "big problems"}}},
-        {"id": "blocked", "anchor": "The first problem", "layout": "full", "title": title, "missing": "screen recording of the block",
+        {"id": "blocked", "anchor": " ".join(said[2][:3]), "layout": "full", "title": title, "missing": "screen recording of the block",
          "visual": {"type": "versus", "props": {"left": {"title": "App", "lines": ["blocks capture"]}, "right": {"title": "Bot", "lines": ["sees nothing"]}, "winner": "left"}}},
-        {"id": "follow", "anchor": "Follow for", "layout": "face", "visual": {"type": "follow", "props": {}}},
+        {"id": "follow", "anchor": " ".join(said[3][:2]), "layout": "face", "visual": {"type": "follow", "props": {}}},
     ]}
 
 
@@ -60,13 +60,14 @@ editor("cut", "smoke", "--model", "base")
 cut = json.loads((P / "cut.json").read_text(encoding="utf-8"))
 assert cut[0]["reason"] == "retake" and all(s["keep"] for s in cut[1:]), "only the abandoned first take should be dropped"
 
-# The robot voice is sometimes misheard, so the hook is anchored to the words that were heard.
-opening = [w["w"] for w in json.loads((P / "words.json").read_text(encoding="utf-8")) if w["s"] >= cut[1]["start"] / 30][:3]
-(P / "board.json").write_text(json.dumps(board("NO SCREENSHOTS", opening)), encoding="utf-8")
+# The robot voice is sometimes misheard, so beats are anchored to the words that were heard.
+words = json.loads((P / "words.json").read_text(encoding="utf-8"))
+said = [[w["w"] for w in words if s["start"] <= (w["s"] + w["e"]) * 15 < s["end"]] for s in cut if s["keep"]]
+(P / "board.json").write_text(json.dumps(board("NO SCREENSHOTS", said)), encoding="utf-8")
 assert "PROBLEM" not in editor("board", "smoke")
 editor("stills", "smoke")
 assert "reused 0" in editor("render", "smoke")
-(P / "board.json").write_text(json.dumps(board("BLOCKED", opening)), encoding="utf-8")
+(P / "board.json").write_text(json.dumps(board("BLOCKED", said)), encoding="utf-8")
 out = editor("render", "smoke")
 assert "rendered blocked; reused 3" in out, "a change to one beat must render only that beat"
 editor("stills", "smoke")
@@ -74,4 +75,8 @@ sh("ffmpeg", "-v", "error", "-y", "-i", P / "out" / "final.mp4", "-vf", "fps=2,s
 level = sh("ffmpeg", "-hide_banner", "-i", P / "out" / "final.mp4", "-af", "volumedetect", "-vn", "-f", "null", "-")
 mean = float(level.split("mean_volume:")[1].split()[0])
 assert -30 < mean < -8, f"final mix has a mean volume of {mean} dB"
+found = json.loads((P / "out" / "check.json").read_text(encoding="utf-8"))
+assert not any("black" in w or "silent" in w for w in found), found
+editor("study", "smoke", P / "out" / "final.mp4")
+assert (P / "references" / "final" / "shots.jpg").exists()
 print("smoke test passed")
