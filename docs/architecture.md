@@ -11,8 +11,8 @@ flowchart TB
     film --> cut["Rough cut<br/>cut.py + takes.py<br/>drops pauses, fillers, worse takes"]
     cut --> ok1{{"You approve the cut"}}
     ok1 --> plan["Claude plans the beats<br/>board.json, tied to spoken words"]
-    style["Look<br/>styles/*.json"] --> plan
-    ref["Reel you like<br/>study.py measures its style"] --> style
+    look["Look<br/>styles/NAME.json"] --> plan
+    ref["Reel you like<br/>study.py measures its style"] --> look
     plan --> player["Player<br/>server.py + player.html<br/>live preview, notes, look sliders"]
     player --> ok2{{"You approve the storyboard"}}
     ok2 -- "notes" --> plan
@@ -24,7 +24,7 @@ flowchart TB
     person["MediaPipe, person.py<br/>face position, cutout"]
     remotion["Remotion, engine/<br/>one cached clip per beat"]
     check["check.py<br/>loudness, black, freeze, cutout"]
-    whisper --> person --> remotion --> check
+    person --> remotion --> check
   end
 
   film -- "cloud NAME cut" --> whisper
