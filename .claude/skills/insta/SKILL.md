@@ -13,7 +13,7 @@ Run every step in order and skip none. Each step's output feeds the next one.
 ## Step 1: Load the rules (read each file in full, in this order)
 
 1. `reels/reel_rules.md`: the rulebook. Sections 0-10 are binding.
-2. `research/hooks_library.md`: every hook, re-hook and visual hook template.
+2. `shared/hooks_library.md`: every hook, re-hook and visual hook template.
 3. Section 11 of `reels/reel_rules.md`: channel decisions. A DEC overrides the rulebook where they conflict. In particular:
    - DEC-14 replaces rulebook section 4.2 (Peek/Split).
    - DEC-12 sets the sign-off.
@@ -49,7 +49,7 @@ Chain rules (all must hold):
 - Points are ranked: second-strongest first, strongest last (2.1).
 - Every loop opened gets closed before the CTA. No promise goes unpaid (1.7).
 - A progress device (stopwatch, checklist, counter, "1/3") runs the whole reel, so there is a visual open question even in the quiet beats (DEC-14, 4.3).
-- Re-hook lines come from `research/hooks_library.md`, remixed: keep the structure and swap the power words. Never repeat the same re-hook within a reel.
+- Re-hook lines come from `shared/hooks_library.md`, remixed: keep the structure and swap the power words. Never repeat the same re-hook within a reel.
 
 ## Step 4: Curate the script, keeping the user's voice
 

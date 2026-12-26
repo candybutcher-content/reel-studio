@@ -10,7 +10,7 @@ This plan merges three inputs:
 
 - **Instagram research:** 37 reels from 7 hashtags, checked on 1 November 2026. Plain backend and MCP explainers reached 31K to 63K likes. AI-gone-wrong stories reached 28K to 36K. Agent demos reached 1.5K to 12K. These are likes, not views, and one creator (`rick.theengineer`) accounts for many of the top explainers, so treat this as direction and not proof.
 - **Your three starting ideas:** Claude vs Claude Code, the basics, and MCPs vs skills vs connectors vs agents.
-- **`research/topics/topic-ideas.md`:**
+- **`shared/topics/topic-ideas.md`:**
   - **Kept:** the learning order, recurring formats, mixing trends into the curriculum, and topics such as local-vs-server failures, tool calling, agent memory, RAG and costs.
   - **Changed:** "What is X?" titles became stories and problems.
   - **Left out for now:** AI vs ML, transformer internals, Query/Key/Value matrices, framework comparisons and most of the 250-topic list. They can return as stand-alone reels if viewers ask.
