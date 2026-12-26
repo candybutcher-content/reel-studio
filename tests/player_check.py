@@ -81,6 +81,16 @@ with sync_playwright() as p:
     expect(live.get_by_text("FIXED LIVE", exact=True)).to_be_visible()
     (P / "board.json").write_text(before, encoding="utf-8")
 
+    size = page.locator("#look [name=size]")
+    size.fill("88")
+    page.wait_for_function("S.look.size === 88")
+    assert read("board.json")["look"] == {"size": 88}
+    expect(page.locator(".beat").get_by_text("Changed since the last render")).to_have_count(4)
+    page.screenshot(path=P / "out" / "player-look.png")
+    page.get_by_role("button", name="Reset look").click()
+    page.wait_for_function("S.look.size === 66")
+    expect(page.get_by_text("Changed since the last render")).to_have_count(0)
+
     page.evaluate("seek(S.jobs[1].from - 20)")
     start = page.evaluate("frame()")
     page.get_by_role("button", name="Play").click()

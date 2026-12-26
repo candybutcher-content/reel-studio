@@ -9,8 +9,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from .board import check_look
 from .cut import check_cut
-from .project import ENGINE, FPS, load, save
+from .project import ENGINE, FPS, ROOT, load, save
 from .state import build
 
 PLAYER = Path(__file__).with_name("player.html")
@@ -42,18 +43,27 @@ def snapshot(project):
     board = load(project / "board.json", {"beats": []})
     placed = {b["id"]: b for b in beats}
     final = project / "out" / "final.mp4"
+    rendered = load(project / "out" / "final.json") if final.exists() else None
+    style = jobs[0]["props"]["style"] if jobs else None
     return {
         "name": project.name, "fps": FPS, "frames": source["frames"], "peaks": source["peaks"],
         "words": load(project / "words.json"), "cut": load(project / "cut.json"), "length": tl["frames"],
         "problems": problems, "notes": load(project / "notes.json", []),
         "engine": str(engine_time()),
         "jobs": [{"id": j["id"], "from": placed[j["id"]]["from"], "frames": j["frames"], "props": j["props"]} for j in jobs],
+        "look": style and {
+            "style": board.get("style", "clay"), "accent": style["colors"]["accent"], "size": style["captions"]["size"],
+            "words": style["captions"]["words"], "y": style["captions"]["y"]["face"], "snap": style["motion"]["stiffness"],
+        },
+        "adjusted": board.get("look") or {},
+        "styles": sorted(p.stem for p in (ROOT / "styles").glob("*.json")),
         "final": final.stat().st_mtime_ns if final.exists() else None,
         "beats": [
             {"id": b.get("id"), "layout": b.get("layout"), "motion": b.get("motion", ""), "missing": b.get("missing", ""),
              "visual": (b.get("visual") or {}).get("type", ""),
              **{k: placed[b["id"]][k] for k in ("from", "frames") if b.get("id") in placed},
              "line": " ".join(w["w"] for w in placed[b["id"]]["words"]) if b.get("id") in placed else "",
+             "stale": rendered is not None and rendered.get(b.get("id")) != keys.get(b.get("id")),
              "still": still_url(project, b.get("id"), keys.get(b.get("id")))}
             for b in board["beats"]
         ],
@@ -169,6 +179,13 @@ def make_server(project, port=0):
                     check_cut(data, load(project / "media" / "source.json")["frames"])
                     with writing:
                         save(project / "cut.json", data)
+                elif self.path == "/api/look":
+                    check_look(data)
+                    with writing:
+                        board = load(project / "board.json")
+                        board["style"] = data.pop("style", board.get("style", "clay"))
+                        board["look"] = data
+                        save(project / "board.json", board)
                 elif self.path == "/api/notes":
                     notes = [{"view": str(n["view"]), "t": float(n["t"]), "beat": str(n.get("beat") or ""), "text": str(n["text"]),
                               "done": bool(n.get("done")), "at": n.get("at") or time.strftime("%Y-%m-%d %H:%M")} for n in data]

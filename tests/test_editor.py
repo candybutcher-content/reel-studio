@@ -9,7 +9,7 @@ import zipfile
 import numpy as np
 import pytest
 
-from editor.board import digest, draft, progress, resolve
+from editor.board import digest, draft, progress, resolve, styled
 from editor.cloud import pack, unpack
 from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline
 from editor.plan import guess_words
@@ -187,6 +187,26 @@ def test_server_saves_valid_cuts_and_refuses_bad_ones(server):
     assert call(url + "/api/cut", [seg("a", 0, 5000)], **js)[0] == 400
     assert call(url + "/api/cut", {"no": 1}, **js)[0] == 400
     assert json.loads((project / "cut.json").read_text())[0]["end"] == 50
+
+
+def test_look_is_saved_per_reel_and_checked(server):
+    project, url = server
+    js = {"Content-Type": "application/json"}
+    (project / "media" / "source.json").write_text(json.dumps({"id": "x", "frames": 240, "peaks": []}))
+    (project / "board.json").write_text(json.dumps({"style": "clay", "beats": [{"id": "see", "anchor": "The bot", "layout": "face"}]}))
+    shared = (ROOT / "styles" / "clay.json").read_bytes()
+    code, body = call(url + "/api/look", {"size": 80, "style": "poster"}, **js)
+    state = json.loads(body)
+    assert code == 200 and state["look"]["size"] == 80 and state["look"]["style"] == "poster"
+    assert json.loads((project / "board.json").read_text())["beats"][0]["id"] == "see"
+    for bad in ({"size": 900}, {"size": "80"}, {"accent": "red"}, {"style": "../x"}, {"other": 1}, []):
+        assert call(url + "/api/look", bad, **js)[0] == 400
+    assert (ROOT / "styles" / "clay.json").read_bytes() == shared
+
+
+def test_accent_reaches_the_fields():
+    style = styled(load(ROOT / "styles" / "poster.json"), {"accent": "#00AA55"})
+    assert style["fields"]["accent"]["ink"] == style["fields"]["paper"]["accent"] == style["colors"]["accent"] == "#00AA55"
 
 
 def test_server_ranges_and_guards(server):

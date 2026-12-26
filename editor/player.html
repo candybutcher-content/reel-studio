@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reel Studio</title>
+<link rel="icon" href="data:,">
 <style>
 :root { --ink:#17100b; --well:#0d0906; --raise:#2a1d16; --paper:#fbefe3; --dim:#b9a596; --clay:#d97757; --clay-lit:#f2a98a; }
 * { box-sizing:border-box; }
@@ -78,6 +79,14 @@ footer { padding:0 22px 16px; }
 .row > canvas { position:absolute; left:0; top:0; height:50px; }
 .row > .sfx { top:auto; bottom:2px; padding:0 5px; line-height:20px; background:var(--ink); border-left:2px solid var(--clay-lit); border-radius:0; }
 #rowhead { position:absolute; top:0; bottom:0; width:2px; background:var(--paper); z-index:2; pointer-events:none; }
+#look { display:grid; gap:12px; padding-bottom:20px; }
+#look h2 { margin:0; }
+#look label { display:grid; grid-template-columns:104px minmax(0,1fr) 42px; gap:10px; align-items:center; font-size:15px; color:var(--dim); }
+#look output { color:var(--paper); text-align:right; font-variant-numeric:tabular-nums; }
+#look input[type=range] { width:100%; accent-color:var(--clay); }
+#look select { font:inherit; color:var(--paper); background:var(--raise); border:0; border-radius:4px; padding:5px 8px; grid-column:2 / 4; }
+#look input[type=color] { width:100%; height:30px; padding:0; border:0; background:none; grid-column:2 / 4; cursor:pointer; }
+#look button { justify-self:start; }
 [hidden] { display:none !important; }
 @media (max-width:900px) {
   body { display:block; height:auto; }
@@ -103,6 +112,16 @@ footer { padding:0 22px 16px; }
   </section>
   <section id="page" aria-label="Transcript or beats"></section>
   <aside id="notes">
+    <form id="look" hidden>
+      <h2>Look of this reel</h2>
+      <label>Style <select name="style"></select></label>
+      <label>Accent <input name="accent" type="color"></label>
+      <label>Caption size <input name="size" type="range" min="44" max="90"><output></output></label>
+      <label>Words shown <input name="words" type="range" min="1" max="5"><output></output></label>
+      <label>Face caption <input name="y" type="range" min="1100" max="1600" step="10"><output></output></label>
+      <label>Snap <input name="snap" type="range" min="80" max="320" step="10"><output></output></label>
+      <button type="button" id="plain">Reset look</button>
+    </form>
     <h2>Notes for Claude</h2>
     <form id="add"><textarea id="text" aria-label="Note" placeholder="Make this title bigger" required></textarea><button id="pin">Add note</button></form>
     <div id="list"></div>
@@ -206,7 +225,7 @@ function draw() {
   page.scrollTop = top;
   lit = "";
   if (view === "cut") tape(); else if (isLive()) rows();
-  notes(); tools();
+  notes(); tools(); look();
 }
 function lines() {
   return S.cut.map((s) => {
@@ -221,6 +240,8 @@ function beats() {
   const out = [];
   if (S.problems.length) out.push(make("ul", { id: "problems" }, ...S.problems.map((p) => make("li", { textContent: p }))));
   if (view === "final" && !S.final) out.push(make("p", { textContent: "No render yet. Ask Claude to render the reel." }));
+  const stale = S.beats.filter((b) => b.stale).length;
+  if (view === "final" && stale) out.push(make("p", { className: "warn", textContent: `${stale} of ${S.beats.length} beats changed since this render.` }));
   if (view === "board" && liveError) out.push(make("p", { className: "warn", textContent: `Live preview could not start: ${liveError}` }));
   if (!S.beats.length) out.push(make("p", { textContent: "No storyboard yet. Ask Claude to storyboard this cut." }));
   for (const b of S.beats) {
@@ -229,6 +250,7 @@ function beats() {
     if (b.from !== undefined) info.append(make("time", { textContent: `${stamp(b.from)}, ${(b.frames / S.fps).toFixed(1)} s, ${b.layout}${b.visual ? ` with ${b.visual}` : ""}` }));
     info.append(make("p", { textContent: b.line }));
     if (b.motion) info.append(make("p", { textContent: `Moves: ${b.motion}` }));
+    if (b.stale) info.append(make("p", { className: "warn", textContent: "Changed since the last render" }));
     if (b.missing) info.append(make("p", { className: "warn", textContent: `Needs footage: ${b.missing}` }));
     const row = make("div", {});
     if ((isLive() || S.final) && b.from !== undefined) row.append(make("button", { textContent: "Jump here", onclick: () => seek(b.from) }));
@@ -305,6 +327,26 @@ function notes() {
     return make("div", { className: `note${n.done ? " done" : ""}` }, make("p", { textContent: n.text }), go, " ", done);
   }));
 }
+const form = $("look");
+let styling = Promise.resolve(), lookWait = 0, mine = null;
+function look() {
+  form.hidden = !isLive() || !S.look;
+  if (form.hidden || lookWait) return;
+  form.elements.style.replaceChildren(...S.styles.map((s) => make("option", { value: s, textContent: s })));
+  for (const [k, v] of Object.entries(S.look)) form.elements[k].value = v;
+  readout();
+}
+const readout = () => form.querySelectorAll("output").forEach((o) => { o.textContent = o.previousElementSibling.value; });
+const sendLook = (data) => (styling = styling.then(() => saving).then(() => api("/api/look", data)).then((r) => { if (!lookWait && !unsaved) { S = r; draw(); } }).catch((e) => status(`Look not saved: ${e.message}`, true)));
+form.onsubmit = (e) => e.preventDefault();
+form.oninput = (e) => {
+  readout(); clearTimeout(lookWait);
+  const key = e.target.name, value = e.target.type === "range" ? +e.target.value : e.target.value;
+  // A new style starts from its own settings, so the old adjustments are dropped with it.
+  mine = key === "style" ? { style: value } : { ...(mine ?? S.adjusted), [key]: value };
+  lookWait = setTimeout(() => { const data = mine; lookWait = 0; mine = null; sendLook(data); }, 150);
+};
+$("plain").onclick = () => sendLook({});
 let noting = Promise.resolve();
 const saveNotes = (edit) => (noting = noting.then(() => writeNotes(edit)));
 async function writeNotes(edit) {
@@ -335,7 +377,7 @@ $("more").onclick = () => zoom(1.5);
 $("tape").onclick = (e) => { video.currentTime = (e.clientX - $("tape").getBoundingClientRect().left) / scale; };
 document.querySelectorAll("nav button").forEach((b) => { b.onclick = () => setView(b.dataset.view); });
 addEventListener("keydown", (e) => {
-  if (e.target.matches("textarea")) return;
+  if (e.target.matches("textarea,input,select")) return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === "z" && view === "cut") { e.preventDefault(); $("undo").click(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;

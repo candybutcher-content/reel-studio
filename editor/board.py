@@ -113,12 +113,41 @@ def digest(*parts):
     return h.hexdigest()[:12]
 
 
+LOOK = {"size": (44, 90), "words": (1, 5), "y": (1100, 1600), "snap": (80, 320)}
+
+
+def check_look(look):
+    if not isinstance(look, dict) or set(look) - {"style", "accent", *LOOK}:
+        raise ValueError("unknown look setting")
+    if not re.fullmatch(r"[\w-]+", look.get("style", "clay")) or not (ROOT / "styles" / f"{look.get('style', 'clay')}.json").exists():
+        raise ValueError("no such style")
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", look.get("accent", "#000000")):
+        raise ValueError("accent must be a colour like #d97757")
+    for name, (low, high) in LOOK.items():
+        if name in look and not (type(look[name]) is int and low <= look[name] <= high):
+            raise ValueError(f"{name} must be a whole number from {low} to {high}")
+
+
+def styled(style, look):
+    if "accent" in look:
+        # A field can use the accent as its background, so every use of the old colour is swapped.
+        style = json.loads(json.dumps(style).replace(style["colors"]["accent"], look["accent"]))
+    captions, motion = dict(style["captions"]), dict(style["motion"])
+    captions.update({k: look[k] for k in ("size", "words") if k in look})
+    if "y" in look:
+        captions["y"] = {**captions["y"], "face": look["y"]}
+    if "snap" in look:
+        motion["stiffness"] = look["snap"]
+    return {**style, "captions": captions, "motion": motion}
+
+
 def jobs(project, board, beats, problems):
     style_file = ROOT / "styles" / f"{board.get('style', 'clay')}.json"
     style = load(style_file)
     if style is None:
         problems.append(f"no style file {style_file.name} in styles/")
         return []
+    style = styled(style, board.get("look") or {})
     source = load(project / "media" / "source.json")["id"]
     shared = b"".join(p.read_bytes() for p in sorted((ENGINE / "src" / "editor").glob("*.ts*")))
     out = []
@@ -143,7 +172,7 @@ def jobs(project, board, beats, problems):
                     problems.append(f"{beat['id']}: no prop called {name}")
                 elif name:
                     extra.append(file_hash(art))
-        if beat.get("field") and beat["field"] not in style.get("fields", {}):
+        if beat.get("field") and style.get("fields") and beat["field"] not in style["fields"]:
             problems.append(f"{beat['id']}: this style has no field called {beat['field']}")
         for s in beat["sfx"]:
             wav = ENGINE / "public" / "sfx" / f"{s['name']}.wav"
