@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .board import digest
 from .media import ffmpeg, probe
-from .project import ENGINE, FPS
+from .project import ENGINE, FPS, save
 from .server import make_server
 
 
@@ -102,6 +102,7 @@ def join(project, jobs, clips):
            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", tmp)
     check_sync(tmp, sum(j["frames"] for j in jobs))
     tmp.replace(out)
+    save(out.with_suffix(".json"), {j["id"]: j["key"] for j in jobs})
     return out
 
 

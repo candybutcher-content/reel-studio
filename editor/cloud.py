@@ -8,7 +8,8 @@ from pathlib import Path
 
 from .media import file_hash, raw_clips
 from .plan import is_plan
-from .project import ROOT
+from .project import ROOT, save
+from .state import build
 
 REPO = os.environ.get("REEL_FOOTAGE_REPO", "CandyButcher27/reel-footage")
 CODE = ["editor", "engine", "styles", "tools", "pyproject.toml", "uv.lock"]
@@ -66,6 +67,9 @@ def send(project, step, force):
         bundle.write_bytes(pack(project, step))
         run("gh", "release", "upload", name, bundle, "-R", REPO, "--clobber")
     run("gh", "workflow", "run", "reel.yml", "-R", REPO, "-f", f"project={name}", "-f", f"step={step}", "-f", f"ref={run('git', 'rev-parse', 'HEAD')}")
+    if step == "render":
+        # Kept here because the cloud sees other line endings and so computes other keys.
+        save(project / "build" / "sent.json", {j["id"]: j["key"] for j in build(project)[2]})
     print(f"started {step} for {name}: https://github.com/{REPO}/actions")
 
 
@@ -95,4 +99,6 @@ def fetch(project, force):
     with tempfile.TemporaryDirectory() as tmp:
         run("gh", "release", "download", project.name, "-R", REPO, "--pattern", f"result-{step}.zip", "--dir", tmp)
         names = unpack(project, (Path(tmp) / f"result-{step}.zip").read_bytes(), step, force)
+    if step == "render" and (project / "build" / "sent.json").exists():
+        (project / "build" / "sent.json").replace(project / "out" / "final.json")
     print(f"{step}: " + ", ".join(names))
