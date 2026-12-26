@@ -33,9 +33,13 @@ A reel folder with `script.txt` and `board.json` can be watched before it is fil
 
 `new <name>` makes `raw/`, `references/` and `broll/`. Copy the footage into `raw/`. If there is a script, save its spoken words as plain text in `script.txt`: captions then use the script's spelling with the footage's timing. If the user names a reel folder such as `reels/05-hinge/`, take the script and the beat plan from its `script.md`.
 
+### Edit it like a reel they love
+
+`study <name> <video file>` measures a reference reel and writes `references/<file name>/`: `shots.jpg` (one frame per shot), `opening.jpg` (the first 3 s), `study.json` (cut times, rhythm, loudness, music bed, words and pace) and `style.json` (a draft in the format of `styles/`). Look at both pictures before planning. Then take over the rhythm, the order of shot types and the colours in `board.json`, and copy the draft to `styles/<style name>.json` only after fixing its colours by eye. Fonts and caption style are not measured. Pop-in words can count as an extra cut. Never reuse the footage, text or graphics of that reel.
+
 ## 2. Rough cut (checkpoint)
 
-`cut <name>` normalizes the footage, transcribes it, and writes `words.json` and `cut.json`. It drops dead air, filler and earlier takes of a repeated line.
+`cut <name>` normalizes the footage, transcribes it, and writes `words.json` and `cut.json`. It drops dead air and filler. Of a line said several times it keeps the best take: complete, no stumble, no long pause, and the last one when they are about equal. The list names the take that was kept. With a `script.txt`, a line the script says twice is kept twice.
 
 Read the printed list yourself before showing it:
 - A line marked `retake` that is not a repeat: set `keep` to true.
@@ -113,6 +117,8 @@ Stop for approval of the storyboard before rendering.
 `render <name>` renders each beat as its own clip, joins them, and checks the frame count and the audio and video lengths. Clips are cached by content: a change to one beat renders only that beat. Changing a style, or a file in `engine/src/editor/`, renders all of them.
 
 Render in the cloud by default (see "Where the work runs").
+
+After a render, `check` looks for wrong loudness, a sound effect over the voice, missing sound, black or frozen pictures and broken cutouts. `pull` prints what it found as `CHECK` lines. Look at each one and fix it, or tell the user why it is fine. It does not judge the edit.
 
 Look at the result yourself before handing it over: extract a frame sheet with ffmpeg and check it against section 10 of the rules.
 
