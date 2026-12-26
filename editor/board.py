@@ -41,7 +41,7 @@ def resolve(board, tl):
     words, clips, total = tl["words"], tl["clips"], tl["frames"]
     problems, placed, cursor, ids = [], [], 0, set()
     for n, b in enumerate(board["beats"]):
-        if not re.fullmatch(r"[\w-]+", b.get("id", "")) or b["id"] in ids:
+        if not re.fullmatch(r"[\w-]+", b.get("id") or "") or b["id"] in ids:
             problems.append(f"beat {n + 1}: id must be unique and use letters, digits, - or _")
             continue
         ids.add(b["id"])
@@ -50,7 +50,7 @@ def resolve(board, tl):
             continue
         if b["layout"] != "face" and not b.get("visual"):
             problems.append(f"{b['id']}: layout {b['layout']} needs a visual")
-        i = find(words, b.get("anchor", ""), cursor)
+        i = find(words, b.get("anchor") or "", cursor)
         if i is None:
             problems.append(f"{b['id']}: opening words \"{b.get('anchor', '')}\" are not in the cut after the previous beat")
             continue
@@ -83,9 +83,9 @@ def resolve(board, tl):
         }
         cue = lambda phrase: place_cue(beat, phrase, problems)
         if b.get("visual"):
-            beat["visual"] = {**b["visual"], "cues": [cue(c) for c in b["visual"].get("cues", [])]}
+            beat["visual"] = {**b["visual"], "cues": [cue(c) for c in b["visual"].get("cues") or []]}
         beat["sfx"] = [{"name": s["name"], "at": cue(s["on"]) if "on" in s else round(s.get("at", 0) * FPS),
-                        "volume": s.get("volume", 0.35)} for s in b.get("sfx", [])]
+                        "volume": s.get("volume", 0.35)} for s in b.get("sfx") or []]
         beats.append(beat)
     return beats, problems
 
@@ -130,11 +130,11 @@ def jobs(project, board, beats, problems):
         visual, extra = beat.get("visual"), []
         if visual:
             code = ENGINE / "src" / "visuals" / f"{visual.get('type')}.tsx"
-            if not re.fullmatch(r"[\w-]+", visual.get("type", "")) or not code.exists():
+            if not re.fullmatch(r"[\w-]+", visual.get("type") or "") or not code.exists():
                 problems.append(f"{beat['id']}: no visual called {visual.get('type')}")
                 continue
             extra.append(code.read_text(encoding="utf-8"))
-            src = visual.get("props", {}).get("src")
+            src = (visual.get("props") or {}).get("src")
             if src:
                 asset = (project / src).resolve()
                 if not asset.is_relative_to(project.resolve()) or not asset.is_file():

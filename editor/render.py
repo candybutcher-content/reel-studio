@@ -87,6 +87,8 @@ def run_engine(project, jobs, kind):
 
 
 def join(project, jobs, clips):
+    if not jobs:
+        raise SystemExit("no beats to render")
     for job, clip in zip(jobs, clips):
         got = int(probe(clip, "stream=nb_read_packets", "-select_streams", "v", "-count_packets")["streams"][0]["nb_read_packets"])
         if got != job["frames"]:
