@@ -35,7 +35,7 @@ def ingest(project):
         raise SystemExit(f"no footage in {project / 'raw'}")
     media = project / "media"
     media.mkdir(exist_ok=True)
-    parts, labels, inputs = [], "", []
+    parts, labels, inputs, expected = [], "", [], 0
     for i, clip in enumerate(clips):
         inputs += ["-i", clip]
         info = probe(clip, "stream=codec_type:format=duration")
@@ -43,11 +43,12 @@ def ingest(project):
             raise SystemExit(f"{clip.name} has no audio track")
         # Phone audio starts up to 0.15 s after the video. Padding it to zero here keeps one clock for
         # word times, cuts and frames, and apad/atrim keeps later clips in sync after the concat.
-        dur = int(float(info["format"]["duration"]) * FPS) / FPS
+        n = int(float(info["format"]["duration"]) * FPS)
+        expected += n
         parts.append(
             f"[{i}:v]fps={FPS}:start_time=0,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={W}:{H},setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=1,trim=0:{dur:.6f},setpts=PTS-STARTPTS[v{i}];"
-            f"[{i}:a]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=mono,apad,atrim=0:{dur:.6f}[a{i}]"
+            f"crop={W}:{H},setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={n},setpts=PTS-STARTPTS[v{i}];"
+            f"[{i}:a]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=mono,apad,atrim=end_sample={n * 48000 // FPS}[a{i}]"
         )
         labels += f"[v{i}][a{i}]"
     graph = ";".join(parts) + (
@@ -64,6 +65,8 @@ def ingest(project):
     )
     frames = int(probe(media / "source.mp4", "stream=nb_frames", "-select_streams", "v")["streams"][0]["nb_frames"])
     samples, rate = read_wav(media / "speech.wav")
+    if frames != expected or abs(len(samples) / rate - frames / FPS) > 1 / FPS:
+        raise SystemExit(f"footage came out as {frames} frames and {len(samples) / rate:.3f} s of sound, expected {expected} frames")
     hop = rate // 50
     n = len(samples) // hop
     peaks = np.abs(samples[: n * hop].reshape(n, hop)).max(axis=1)

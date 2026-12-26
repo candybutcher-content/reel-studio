@@ -36,7 +36,10 @@ def footage():
     graph = "".join(f"[{i}:a]aresample=48000,apad=pad_dur=0.9[p{i}];" for i in range(len(LINES)))
     graph += "".join(f"[p{i}]" for i in range(len(LINES))) + f"concat=n={len(LINES)}:v=0:a=1,adelay=500[a]"
     sh("ffmpeg", "-v", "error", "-y", *parts, "-f", "lavfi", "-i", "testsrc2=size=720x1280:rate=25", "-filter_complex", graph,
-       "-map", f"{len(LINES)}:v", "-map", "[a]", "-shortest", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", P / "raw" / "take.mp4")
+       "-map", f"{len(LINES)}:v", "-map", "[a]", "-shortest", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", P / "raw" / "01-take.mp4")
+    # A second clip of 77 frames: its length does not round evenly, which once added a frame of drift per clip.
+    sh("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30", "-f", "lavfi", "-i", "anullsrc=r=48000",
+       "-frames:v", "77", "-t", "2.566667", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", P / "raw" / "02-tail.mp4")
 
 
 def board(title):
