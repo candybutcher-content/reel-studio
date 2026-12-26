@@ -112,20 +112,22 @@ export const Beat: FC<BeatProps> = (p) => {
   const f = useCurrentFrame();
   const { colors } = p.style;
   const Visual = p.visual ? visuals[p.visual.type] : null;
-  const area = p.layout === "face" ? { top: 380, height: 560 } : p.layout === "mix" ? { top: 370, height: 810 } : { top: 370, height: 1060 };
+  const area = p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 810 } : { top: 370, height: 1060 };
   const head = p.title ? 170 : 0;
+  // On a face shot graphics stay in the strip above the head, so they are drawn at half size.
+  const scale = p.layout === "face" ? 0.5 : 1;
   return (
     <AbsoluteFill style={{ background: colors.ink, overflow: "hidden" }}>
       {p.layout === "face" ? null : <AbsoluteFill style={{ backgroundImage: `url(${staticFile("grain.png")})`, opacity: 0.6 }} />}
       {p.layout === "full" ? null : <Footage {...p} />}
       <Voice {...p} />
       {p.title ? (
-        <Display style={p.style} size={fit(p.title, 960, 130)} css={{ position: "absolute", top: area.top, left: 60, right: 60, textShadow: p.layout === "face" ? shadow : undefined, whiteSpace: "nowrap", transform: `scale(${mix(1.25, 1, pop(f, 0, p.style))})` }}>
+        <Display style={p.style} size={fit(p.title.replaceAll(" ", "_"), 960, 130)} css={{ position: "absolute", top: area.top, left: 60, right: 60, textShadow: p.layout === "face" ? shadow : undefined, whiteSpace: "nowrap", transform: `scale(${mix(1.25, 1, pop(f, 0, p.style))})` }}>
           {p.title}
         </Display>
       ) : null}
       {Visual && p.visual ? (
-        <div style={{ position: "absolute", left: 60, right: 60, top: area.top + head, height: area.height - head, display: "grid", placeItems: "center" }}>
+        <div style={{ position: "absolute", left: 60, right: 60, top: area.top + head, height: (area.height - head) / scale, display: "grid", placeItems: "center", transform: `scale(${scale})`, transformOrigin: "50% 0" }}>
           <Visual props={p.visual.props ?? {}} cues={p.visual.cues} f={f} frames={p.frames} style={p.style} media={p.media} />
         </div>
       ) : null}
