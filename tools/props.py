@@ -150,7 +150,7 @@ def snake(p):
     return [(body, 0.6), (head, 0.9), (eyes, 0.05), (food, 1.0)]
 
 
-PROPS = {"door": (door, 1.5), "plug": (plug, 1.55), "recipe": (recipe, 1.35), "pizza": (pizza, 1.2), "pizzabox": (pizzabox, 1.75),
+PROPS = {"door": (door, 1.5), "plug": (plug, 1.68), "recipe": (recipe, 1.35), "pizza": (pizza, 1.2), "pizzabox": (pizzabox, 1.75),
          "robot": (robot, 1.45), "scroll": (scroll, 1.45), "notes": (notes, 1.25), "snake": (snake, 1.3)}
 
 
