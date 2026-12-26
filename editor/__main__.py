@@ -1,7 +1,9 @@
 import argparse
 import webbrowser
+from pathlib import Path
 
 from .board import draft
+from .check import check
 from .cloud import fetch, send
 from .cut import autocut, tighten
 from .media import ingest, read_wav, transcribe
@@ -11,6 +13,7 @@ from .project import FPS, load, open_project, save
 from .render import join, run_engine
 from .server import make_server
 from .state import build
+from .study import study
 
 
 def need(project, *names):
@@ -45,13 +48,14 @@ def cmd_cut(project, args):
     speech = read_wav(project / "media" / "speech.wav")
     words = tighten(words, *speech)
     save(project / "words.json", words)
-    segs = autocut(words, *speech, frames)
+    script = project / "script.txt"
+    segs = autocut(words, *speech, frames, script.read_text(encoding="utf-8").split() if script.exists() else None)
     save(project / "cut.json", segs)
     kept = sum(s["end"] - s["start"] for s in segs if s["keep"])
     print(f"{frames / FPS:.1f} s of footage, {kept / FPS:.1f} s kept")
     for s in segs:
         text = " ".join(w["w"] for w in words if s["start"] <= (w["s"] + w["e"]) / 2 * FPS < s["end"])
-        print(f"{s['id']} {'keep' if s['keep'] else 'DROP ' + s['reason']:12} {text}")
+        print(f"{s['id']} {'keep' if s['keep'] else 'DROP ' + s['reason']:12} {text}" + (f"  (kept: {s['better']})" if "better" in s else ""))
 
 
 def cmd_board(project, args):
@@ -85,6 +89,20 @@ def cmd_render(project, args):
     made, clips = run_engine(project, jobs, "clip")
     print(f"rendered {', '.join(made) or 'nothing'}; reused {len(jobs) - len(made)}")
     print(join(project, jobs, clips))
+    if not is_plan(project):
+        found = check(project, jobs)
+        save(project / "out" / "check.json", found)
+        report_check(found)
+
+
+def cmd_study(project, args):
+    video = Path(args.video)
+    out = project / "references" / video.stem
+    r = study(video, out, video.stem)
+    print(f"{r['duration']:.1f} s, {r['rhythm']['shots']} shots, {r['rhythm']['median']:.2f} s each (median), first cut at {r['rhythm']['first_cut']} s")
+    if r["speech"]:
+        print(f"{r['speech']['wpm']} words a minute, {r['speech']['cuts_on_words']:.0%} of cuts land on a word, music bed: {'yes' if r['sound']['music_bed'] else 'no'}")
+    print(out)
 
 
 def cmd_play(project, args):
@@ -117,7 +135,12 @@ def cmd_cloud(project, args):
 
 
 def cmd_pull(project, args):
-    fetch(project, args.force)
+    if "out/check.json" in fetch(project, args.force):
+        report_check(load(project / "out" / "check.json"))
+
+
+def report_check(found):
+    print("check: nothing wrong found" if not found else "\n".join(f"CHECK {w}" for w in found))
 
 
 def report(problems):
@@ -130,7 +153,7 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name, fn in [("new", cmd_new), ("plan", cmd_plan), ("cut", cmd_cut), ("play", cmd_play), ("board", cmd_board),
                      ("stills", cmd_stills), ("render", cmd_render), ("notes", cmd_notes),
-                     ("cloud", cmd_cloud), ("pull", cmd_pull)]:
+                     ("study", cmd_study), ("cloud", cmd_cloud), ("pull", cmd_pull)]:
         p = sub.add_parser(name)
         p.add_argument("project")
         p.set_defaults(fn=fn, force=False)
@@ -139,6 +162,8 @@ def main():
         if name == "cut":
             p.add_argument("--model", default="small")
             p.add_argument("--prompt", default="Claude, Claude Code, Anthropic, MCP, AI agents.")
+        if name == "study":
+            p.add_argument("video")
         if name == "cloud":
             p.add_argument("step", choices=["cut", "stills", "render"])
         if name == "play":

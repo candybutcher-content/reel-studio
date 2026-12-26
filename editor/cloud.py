@@ -78,7 +78,7 @@ def unpack(project, data, step, force):
         names = z.namelist()
         if step == "cut" and (project / "cut.json").exists() and not force and not is_plan(project):
             raise SystemExit("cut.json already exists and may hold your trims; pass --force to replace it")
-        allowed = {"cut": lambda n: n in CUT_FILES, "stills": lambda n: n.startswith("build/still/") or n == "media/face.json", "render": lambda n: n in ("out/final.mp4", "media/face.json")}[step]
+        allowed = {"cut": lambda n: n in CUT_FILES, "stills": lambda n: n.startswith("build/still/") or n == "media/face.json", "render": lambda n: n in ("out/final.mp4", "out/check.json", "media/face.json")}[step]
         root = project.resolve()
         for n in names:
             if not allowed(n) or not (root / n).resolve().is_relative_to(root):
@@ -102,3 +102,4 @@ def fetch(project, force):
     if step == "render" and (project / "build" / "sent.json").exists():
         (project / "build" / "sent.json").replace(project / "out" / "final.json")
     print(f"{step}: " + ", ".join(names))
+    return names
