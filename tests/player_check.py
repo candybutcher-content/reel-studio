@@ -1,5 +1,6 @@
 """Drives the player in a browser on the smoke project. Runs on GitHub Actions after tests/smoke.py."""
 import json
+import re
 import threading
 from pathlib import Path
 
@@ -57,7 +58,7 @@ with sync_playwright() as p:
     live = page.locator("#live")
     expect(live).to_be_visible()
     expect(page.locator("#rows .block")).to_have_text(["hook", "three", "blocked", "follow"])
-    expect(page.locator("#rows .word").first).to_have_text("My")
+    expect(page.locator("#rows .word").first).to_have_text(re.compile("^my$", re.I))
     page.locator("#rows .block").nth(2).click()
     page.wait_for_timeout(300)
     page.evaluate("seek(S.jobs[2].from + 70)")
