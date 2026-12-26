@@ -12,6 +12,15 @@ Run every command from the repo root as `uv run python -m editor <command> <name
 
 There are three checkpoints where you stop and wait for the user: the rough cut, the storyboard and the final. Do not skip one unless they say so.
 
+## Where the work runs
+
+`cut`, `stills` and `render` are heavy, so run them on GitHub Actions in the private repo `reel-footage`, not on the user's computer:
+
+1. `cloud <name> cut`, `cloud <name> stills` or `cloud <name> render` uploads what is needed and starts the run.
+2. `pull <name>` fetches the result once the run is done, or says that it is still going.
+
+The cloud uses the pushed version of this repo, so commit and push new visuals or styles first. `board`, `play` and `notes` are light and run locally. Run the plain `cut`, `stills` or `render` locally only if the user asks. Never send footage to a public repo, and never weaken the check that refuses to.
+
 ## 0. Setup (once per machine)
 
 `uv sync`, then `npm install` in `engine/`, then `uv run python tools/fetch_fonts.py`. `ffmpeg` and Node must be on PATH.
@@ -85,7 +94,7 @@ Stop for approval of the stills before rendering.
 
 `render <name>` renders each beat as its own clip, joins them, and checks the frame count and the audio and video lengths. Clips are cached by content: a change to one beat renders only that beat. Changing a style, or a file in `engine/src/editor/`, renders all of them.
 
-Rendering uses the CPU. Ask before starting it on the user's own computer. `REEL_CONCURRENCY=1` makes it lighter.
+Render in the cloud by default (see "Where the work runs").
 
 Look at the result yourself before handing it over: extract a frame sheet with ffmpeg and check it against section 10 of the rules.
 
