@@ -1,0 +1,157 @@
+import hashlib
+import json
+import re
+
+from .project import ENGINE, FPS, ROOT, load, norm
+
+LAYOUTS = {"face", "mix", "full"}
+MIN_BEAT, MAX_BEAT = 1.8, 4.5
+
+
+def find(words, phrase, start=0):
+    target = [norm(w) for w in phrase.split() if norm(w)]
+    have = [norm(w["w"]) for w in words]
+    for i in range(start, len(have) - len(target) + 1):
+        if target and have[i : i + len(target)] == target:
+            return i
+    return None
+
+
+def draft(tl):
+    words, beats, start, ids = tl["words"], [], 0, set()
+    for i, w in enumerate(words):
+        length = w["e"] - words[start]["s"]
+        left = words[-1]["e"] - w["e"]
+        sentence = re.search(r"[.?!]$", w["w"]) and length >= MIN_BEAT and left >= 1
+        clause = re.search(r"[,;:]$", w["w"]) and length >= MIN_BEAT * 1.4 and left >= 1
+        if not (sentence or clause or length >= MAX_BEAT or i == len(words) - 1):
+            continue
+        opening = [x["w"] for x in words[start : min(i + 1, start + 4)]]
+        base = slug = "-".join(filter(None, map(norm, opening[:3]))) or "beat"
+        n = 2
+        while slug in ids:
+            slug, n = f"{base}-{n}", n + 1
+        ids.add(slug)
+        beats.append({"id": slug, "anchor": " ".join(opening), "layout": "face", "zoom": [1.0, 1.18][len(beats) % 2]})
+        start = i + 1
+    return {"style": "clay", "beats": beats}
+
+
+def resolve(board, tl):
+    words, clips, total = tl["words"], tl["clips"], tl["frames"]
+    problems, placed, cursor, ids = [], [], 0, set()
+    for n, b in enumerate(board["beats"]):
+        if not re.fullmatch(r"[\w-]+", b.get("id", "")) or b["id"] in ids:
+            problems.append(f"beat {n + 1}: id must be unique and use letters, digits, - or _")
+            continue
+        ids.add(b["id"])
+        if b.get("layout") not in LAYOUTS:
+            problems.append(f"{b['id']}: layout must be one of {', '.join(sorted(LAYOUTS))}")
+            continue
+        if b["layout"] != "face" and not b.get("visual"):
+            problems.append(f"{b['id']}: layout {b['layout']} needs a visual")
+        i = find(words, b.get("anchor", ""), cursor)
+        if i is None:
+            problems.append(f"{b['id']}: opening words \"{b.get('anchor', '')}\" are not in the cut after the previous beat")
+            continue
+        cursor = i + 1
+        frame = round(words[i]["s"] * FPS)
+        # A beat that opens a segment starts on the cut itself, not a few frames into it.
+        cut = max((c["from"] for c in clips if c["from"] <= frame), default=0)
+        if i == 0 or words[i - 1]["e"] * FPS <= cut + 1:
+            frame = cut
+        placed.append((0 if not placed else frame, i, b))
+    beats = []
+    for n, (start, first, b) in enumerate(placed):
+        end, last = (placed[n + 1][0], placed[n + 1][1]) if n + 1 < len(placed) else (total, len(words))
+        if end <= start:
+            problems.append(f"{b['id']}: no footage left between its opening words and the next beat")
+            continue
+        local = words[first if n else 0 : last]
+        beat = {
+            **b,
+            "from": start,
+            "frames": end - start,
+            "clips": [
+                {"from": max(c["from"], start) - start,
+                 "frames": min(c["from"] + c["frames"], end) - max(c["from"], start),
+                 "src": c["src"] + max(0, start - c["from"]),
+                 "fadeIn": c["from"] >= start, "fadeOut": c["from"] + c["frames"] <= end}
+                for c in clips if c["from"] < end and c["from"] + c["frames"] > start
+            ],
+            "words": [{"w": w["w"], "s": round(max(0, w["s"] - start / FPS), 3), "e": round(w["e"] - start / FPS, 3)} for w in local],
+        }
+        cue = lambda phrase: place_cue(beat, phrase, problems)
+        if b.get("visual"):
+            beat["visual"] = {**b["visual"], "cues": [cue(c) for c in b["visual"].get("cues", [])]}
+        beat["sfx"] = [{"name": s["name"], "at": cue(s["on"]) if "on" in s else round(s.get("at", 0) * FPS),
+                        "volume": s.get("volume", 0.35)} for s in b.get("sfx", [])]
+        beats.append(beat)
+    return beats, problems
+
+
+def place_cue(beat, phrase, problems):
+    i = find(beat["words"], phrase)
+    if i is None:
+        problems.append(f"{beat['id']}: cue \"{phrase}\" is not spoken in this beat")
+        return 0
+    return round(beat["words"][i]["s"] * FPS)
+
+
+def progress(board, beats):
+    items = board.get("checklist") or []
+    done = 0
+    for b in beats:
+        yield {"items": items, "before": done, "after": (done := max(done, b.get("ticks", done)))} if items else None
+
+
+def digest(*parts):
+    h = hashlib.sha1()
+    for p in parts:
+        h.update(p if isinstance(p, bytes) else json.dumps(p, sort_keys=True).encode())
+    return h.hexdigest()[:12]
+
+
+def stamp(path):
+    st = path.stat()
+    return [path.name, st.st_size, st.st_mtime_ns]
+
+
+def jobs(project, board, beats, problems):
+    style_file = ROOT / "styles" / f"{board.get('style', 'clay')}.json"
+    style = load(style_file)
+    if style is None:
+        problems.append(f"no style file {style_file.name} in styles/")
+        return []
+    source = (project / "media" / "source.json").read_bytes()
+    shared = b"".join(p.read_bytes() for p in sorted((ENGINE / "src" / "editor").glob("*.ts*")))
+    out = []
+    for beat, checklist in zip(beats, progress(board, beats)):
+        visual, extra = beat.get("visual"), []
+        if visual:
+            code = ENGINE / "src" / "visuals" / f"{visual.get('type')}.tsx"
+            if not re.fullmatch(r"[\w-]+", visual.get("type", "")) or not code.exists():
+                problems.append(f"{beat['id']}: no visual called {visual.get('type')}")
+                continue
+            extra.append(code.read_text(encoding="utf-8"))
+            src = visual.get("props", {}).get("src")
+            if src:
+                asset = (project / src).resolve()
+                if not asset.is_relative_to(project.resolve()) or not asset.is_file():
+                    problems.append(f"{beat['id']}: missing footage {src}")
+                    continue
+                extra.append(stamp(asset))
+        for s in beat["sfx"]:
+            wav = ENGINE / "public" / "sfx" / f"{s['name']}.wav"
+            if not re.fullmatch(r"[\w-]+", s["name"]) or not wav.exists():
+                problems.append(f"{beat['id']}: no sound called {s['name']}")
+                break
+            extra.append(stamp(wav)[:2])
+        else:
+            props = {
+                "frames": beat["frames"], "clips": beat["clips"], "words": beat["words"], "layout": beat["layout"],
+                "zoom": beat.get("zoom", 1.0), "title": beat.get("title", ""), "visual": visual, "sfx": beat["sfx"],
+                "checklist": checklist, "clock": beat["from"] if board.get("stopwatch") else None, "style": style,
+            }
+            out.append({"id": beat["id"], "key": digest(source, shared, props, extra), "frames": beat["frames"], "props": props})
+    return out
