@@ -49,14 +49,14 @@ const Board = ({ game, cue, f, cell, style }: { game: Game; cue: number; f: numb
   );
 };
 
-export default ({ props, cues, f, style }: VisualProps<{ games: Game[] }>) => {
+export default ({ props, cues, f, style, height }: VisualProps<{ games: Game[] }>) => {
   const two = props.games.length > 1;
   return (
     <div style={{ display: "flex", gap: 24 }}>
       {props.games.map((game, i) => (
         <div key={i}>
           {game.label ? <div style={{ height: 96, fontFamily: style.fonts.body, fontWeight: 900, fontSize: two ? 58 : 48, letterSpacing: "-0.02em", color: style.colors.paper, whiteSpace: "nowrap" }}>{game.label}</div> : null}
-          <Board game={game} cue={cues[i] ?? cues[0] ?? 40} f={f} cell={two ? 39 : 70} style={style} />
+          <Board game={game} cue={cues[i] ?? cues[0] ?? 40} f={f} cell={two ? 39 : Math.min(70, Math.floor((height - (game.label ? 96 : 0)) / ROWS))} style={style} />
         </div>
       ))}
     </div>

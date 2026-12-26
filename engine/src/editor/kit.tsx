@@ -41,7 +41,7 @@ export type BeatProps = {
   clock: number | null;
   style: Style;
 };
-export type VisualProps<P> = { props: P; cues: number[]; f: number; frames: number; style: Style; media: string; words: Word[] };
+export type VisualProps<P> = { props: P; cues: number[]; f: number; frames: number; style: Style; media: string; words: Word[]; height: number };
 
 export const pop = (f: number, at: number, style: Style) =>
   spring({ frame: f - at, fps: FPS, config: { ...style.motion, mass: 0.6 } });

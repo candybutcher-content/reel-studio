@@ -101,9 +101,11 @@ const Captions: FC<BeatProps> = ({ words, layout, style }) => {
   const clean = chunk.map((w) => w.w.replace(/[,.;:]$/, ""));
   const key = clean.reduce((best, w, i) => (w.length > clean[best].length ? i : best), 0);
   const s = pop(f, Math.round(chunk[0].s * FPS) - 1, style);
+  // One line only: a second line would cover the face box or leave the safe area.
+  const size = Math.min(style.captions.size, 780 / (clean.join(" ").length * 0.56));
   return (
     <div style={{ position: "absolute", top: style.captions.y[layout], left: 150, right: 150, textAlign: "center", transform: `scale(${mix(0.88, 1, s)})` }}>
-      <span style={{ display: "inline-block", background: style.colors.ink, color: style.colors.paper, fontFamily: style.fonts.body, fontWeight: 900, fontSize: style.captions.size, lineHeight: 1.12, padding: "10px 26px 14px", borderRadius: 14 }}>
+      <span style={{ display: "inline-block", background: style.colors.ink, color: style.colors.paper, fontFamily: style.fonts.body, fontWeight: 900, fontSize: size, lineHeight: 1.12, whiteSpace: "nowrap", padding: "10px 26px 14px", borderRadius: 14 }}>
         {clean.map((w, i) => (
           <span key={i} style={{ color: i === key && w.length > 3 ? style.colors.accent : undefined }}>
             {w}
@@ -179,7 +181,7 @@ export const Beat: FC<BeatProps> = (given) => {
       ) : null}
       {Visual && p.visual ? (
         <div style={{ position: "absolute", left: 60, right: 60, top: area.top + head, height: (area.height - head) / scale, display: "grid", placeItems: back ? "end center" : "center", transform: `scale(${scale})`, transformOrigin: "50% 0" }}>
-          <Visual props={p.visual.props ?? {}} cues={p.visual.cues} f={f} frames={p.frames} style={p.style} media={p.media} words={p.words} />
+          <Visual props={p.visual.props ?? {}} cues={p.visual.cues} f={f} frames={p.frames} style={p.style} media={p.media} words={p.words} height={(area.height - head) / scale} />
         </div>
       ) : null}
       {solid(p) ? <Person {...p} /> : null}
