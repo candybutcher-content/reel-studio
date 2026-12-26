@@ -11,7 +11,7 @@ import pytest
 
 from editor.board import digest, draft, progress, resolve, styled
 from editor.cloud import pack, unpack
-from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline
+from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline, unheard
 from editor.plan import guess_words
 from editor.project import ROOT, load
 from editor.render import supervise
@@ -72,6 +72,15 @@ def test_words_stretched_over_a_pause_are_pulled_back_to_their_sound():
     out = tighten([{"w": "is", "s": 1.0, "e": 2.9}, {"w": "My", "s": 1.5, "e": 3.4}], *audio)
     assert out[0]["e"] == pytest.approx(1.4, abs=0.03)
     assert out[1]["s"] == pytest.approx(3.0, abs=0.03)
+
+
+def test_a_skipped_sentence_is_found_and_listed():
+    audio = speech((1.0, 1.4), (2.5, 4.0), (5.0, 5.2))
+    ws = [{"w": "Hello.", "s": 1.0, "e": 1.4}]
+    assert unheard(ws, *audio) == [(pytest.approx(2.5, abs=0.03), pytest.approx(5.2, abs=0.03))]
+    segs = autocut(ws, *audio, 180)
+    assert [(s["keep"], s["reason"]) for s in segs] == [(True, ""), (False, "sound, no words")]
+    check_cut(segs, 180)
 
 
 def test_edges_follow_the_sound_both_ways_but_stop_at_neighbours():

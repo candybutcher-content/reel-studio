@@ -62,6 +62,18 @@ def tighten(words, samples, rate):
     return out
 
 
+def unheard(words, samples, rate):
+    # Whisper sometimes skips a whole sentence. Sound of this length between two words is probably speech.
+    loud = loud_frames(samples, rate)
+    edges = [0, *(int(t * 100) for w in words for t in (w["s"], w["e"])), len(loud)]
+    spans = []
+    for a, b in zip(edges[::2], edges[1::2]):
+        hits = np.flatnonzero(loud[a:b])
+        if len(hits) >= 60:
+            spans.append(((a + int(hits[0])) / 100, (a + int(hits[-1]) + 1) / 100))
+    return spans
+
+
 def reach(loud, t, step, limit):
     # Whisper ends words early; follow the sound so endings are not clipped.
     i = int(t * 100)
@@ -90,7 +102,12 @@ def autocut(words, samples, rate, frames):
         b = min(frames, max(a + 1, round(end * FPS)))
         if b > a:
             segs.append({"id": f"s{a:05d}", "start": a, "end": b, "keep": not reason, "reason": reason})
-    return segs
+    for a, b in unheard(words, samples, rate):
+        a = max([round(a * FPS), *(s["end"] for s in segs if s["start"] < a * FPS)])
+        b = min([round(b * FPS), frames, *(s["start"] for s in segs if s["start"] >= a)])
+        if b - a >= FPS // 2:
+            segs.append({"id": f"s{a:05d}", "start": a, "end": b, "keep": False, "reason": "sound, no words"})
+    return sorted(segs, key=lambda s: s["start"])
 
 
 def check_cut(segs, frames):

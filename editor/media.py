@@ -5,6 +5,7 @@ import wave
 
 import numpy as np
 
+from .cut import tighten, unheard
 from .project import FPS, H, W, save
 
 CLIPS = {".mp4", ".mov", ".mkv", ".m4v", ".webm"}
@@ -94,19 +95,27 @@ def read_wav(path):
 def transcribe(project, model="small", prompt=""):
     from faster_whisper import WhisperModel
 
-    samples, _ = read_wav(project / "media" / "speech.wav")
-    segments, _ = WhisperModel(model, device="cpu", compute_type="int8").transcribe(
-        samples, word_timestamps=True, beam_size=5, initial_prompt=prompt or None,
-        condition_on_previous_text=False,
-    )
-    words = []
-    for s in segments:
-        for w in s.words:
+    samples, rate = read_wav(project / "media" / "speech.wav")
+    whisper = WhisperModel(model, device="cpu", compute_type="int8")
+
+    def hear(start, end):
+        segments, _ = whisper.transcribe(
+            samples[int(start * rate) : int(end * rate)], word_timestamps=True, beam_size=5, initial_prompt=prompt or None,
+            condition_on_previous_text=False,
+        )
+        words = []
+        for w in (w for s in segments for w in s.words):
             text = w.word.strip()
             if text.startswith("-") and words:
                 words[-1]["w"] += text
-                words[-1]["e"] = round(float(w.end), 3)
+                words[-1]["e"] = round(min(end, start + float(w.end)), 3)
             elif text:
-                words.append({"w": text, "s": round(float(w.start), 3), "e": round(float(w.end), 3)})
+                words.append({"w": text, "s": round(min(end, start + float(w.start)), 3), "e": round(min(end, start + float(w.end)), 3)})
+        return words
+
+    words = tighten(hear(0, len(samples) / rate), samples, rate)
+    for a, b in unheard(words, samples, rate):
+        words += [w for w in hear(max(0, a - 0.2), b + 0.2) if a <= (w["s"] + w["e"]) / 2 <= b]
+    words.sort(key=lambda w: w["s"])
     save(project / "words.json", words)
     return words
