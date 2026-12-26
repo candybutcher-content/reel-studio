@@ -129,3 +129,13 @@ The user leaves timestamped notes in the player. `notes <name>` prints the open 
 ## 6. After approval
 
 Offer to save the look: copy `styles/clay.json` to `styles/<style name>.json` with this reel's colours, fonts, caption position and motion. Offer to keep any new visual that would suit other reels. Footage, notes and boards stay in the project.
+
+## Song for posting
+
+Always finish a reel by naming one song. The user adds it in Instagram at a low volume; it is never rendered into the video.
+
+1. From the script, decide the mood and the energy. Write 8 to 12 real songs that fit, mostly instrumental, as `Artist - Title`. Search the web for what is in use on Reels now, and leave out seasonal songs unless the reel is seasonal.
+2. Run `music <name> "Artist - Title" "Artist - Title" ...`. It listens to the 30 s Apple preview of each song and ranks them: songs with singing go last, then those that are loud where speech is (1 to 4 kHz) or jump between loud and quiet. It writes `out/music.json`. The ranking knows nothing about mood, so choose from the top half by fit.
+3. Tell the user: one song, two spares, why it fits, and the volume to start near. The volume puts the music about 20 dB under the voice, but assumes that Instagram's slider is linear, which is not measured. The BPM can be half or double the real one. Say that you have not heard the song and that it may be missing from Instagram's library; then they take a spare.
+
+A reel full of sound effects can go without music.

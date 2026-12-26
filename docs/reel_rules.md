@@ -223,7 +223,7 @@ Pick one sign-off line and end every reel with it, in clay. Viewers learn to wai
 - SFX within ±50 ms of their trigger frame. [some]
 - Levels baked in the render: voice −6 to −12 dB, SFX −12 to −18 dB (impact about −12, whoosh −15, UI click −18). Master −14 LUFS, −1 dBTP. [some: video-autopilot-kit, ai-video-generator-claude]
 - Voice chain: high-pass at 80 Hz, small presence lift at 3-5 kHz, de-ess, no reverb. [some: ai-video-generator-claude]
-- Music is added in Instagram (DEC-5). Keep it low there, and skip it on SFX-heavy reels so the cues land.
+- Music is added in Instagram (DEC-5). Keep it low there, and skip it on SFX-heavy reels so the cues land. Every finished reel comes with a song suggestion from the `music` command.
 
 ---
 

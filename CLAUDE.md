@@ -2,7 +2,7 @@
 
 One repo for the Instagram reels and the HOUR BY HOUR YouTube channel: the editor, the renderers, the rules and the research.
 
-- `editor/`: Python. Rough cut, take choice, storyboard timing, player server, render cache, check after render, study of reference reels. Entry point `python -m editor`.
+- `editor/`: Python. Rough cut, take choice, storyboard timing, player server, render cache, check after render, study of reference reels, song suggestions. Entry point `python -m editor`.
 - `engine/`: Remotion. `src/editor` + `src/visuals` render reel beats, `src/reels` holds past reels, `src/youtube` renders episodes.
 - `styles/`: saved looks for reels.
 - `docs/`: `reel_rules.md` (rulebook and channel decisions), `reel_plan.md`, `series_bible.md` (YouTube).
