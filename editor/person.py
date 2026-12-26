@@ -91,9 +91,9 @@ def framing(beat, boxes, caption):
         py = max(min(903, 640 + y * s), 1460 - (H - y) * s)
         return {"from": [round(x), round(y)], "to": [round(px), round(py)], "scale": round(s, 3), "head": 0}, faces
     # Zooming from the bottom edge lifts the chin and never shows an empty border.
-    scale = max(beat.get("zoom", 1.0), (H - caption + 45) / max(1, H - chin))
+    scale = max(beat.get("zoom", 1.0), (H - caption + 12) / max(1, H - chin))
     if beat.get("visual") and not beat.get("person"):
-        scale = min(scale, max((H - 600) / (H - hair) / 1.03, (H - caption + 45) / max(1, H - chin)))
+        scale = min(scale, max((H - 600) / (H - hair) / 1.03, (H - caption + 12) / max(1, H - chin)))
     scale = float(np.clip(scale, 1, 1.5))
     side = np.clip((540 - x * scale) / (1 - scale), 0, W) if scale > 1.001 else 540
     # Beat.tsx zooms every second clip in by 0.14. Words behind the head are placed for that tighter shot, or the hair would hide them.

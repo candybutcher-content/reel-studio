@@ -309,7 +309,7 @@ def test_framing_keeps_the_chin_clear_and_the_frame_full(face, layout):
     a, b = shown(aim, 0, 0), shown(aim, 1080, 1920)
     assert a[0] <= left + 1 and a[1] <= top + 1 and b[0] >= right - 1 and b[1] >= bottom - 1
     if layout == "face" and y + h < 1550:
-        assert shown(aim, x, y + h)[1] <= 1440 - 44
+        assert shown(aim, x, y + h)[1] <= 1440 - 11
     assert len(faces) == 20 and faces[0] == face[:4]
 
 

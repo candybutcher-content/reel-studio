@@ -159,10 +159,11 @@ export const Beat: FC<BeatProps> = (given) => {
   const f = useCurrentFrame();
   const { colors } = p.style;
   const Visual = p.visual ? visuals[p.visual.type] : null;
-  // Words behind the head reach a little below the top of the hair.
-  const back = p.person ? { top: p.checklist || p.clock !== null ? 350 : 250, height: 0 } : null;
-  if (back) back.height = Math.max(260, (p.aim?.head ?? 640) + 85 - back.top);
-  const area = back ?? (p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 535 } : { top: 370, height: p.captions ? 1005 : 1130 });
+  // Above the head: below Instagram's top bar and the progress bar. Words behind the head reach a little below the top of the hair.
+  const top = p.checklist || p.clock !== null ? 350 : 230;
+  const hair = p.aim?.head ?? 640;
+  const back = p.person ? { top, height: Math.max(210, hair + 85 - top) } : null;
+  const area = back ?? (p.layout === "face" ? { top, height: Math.min(330, Math.max(150, hair - 20 - top)) } : p.layout === "mix" ? { top: 370, height: 535 } : { top: 370, height: p.captions ? 1005 : 1130 });
   const head = p.title ? 170 : 0;
   // On a face shot graphics stay in the strip above the head, so they are drawn at half size. The strip above the face box is short too.
   const scale = back ? 1 : { face: 0.5, mix: 0.8, full: 1 }[p.layout];
