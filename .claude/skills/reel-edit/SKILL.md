@@ -25,6 +25,10 @@ The cloud uses the pushed version of this repo, so commit and push new visuals o
 
 `uv sync`, then `npm install` in `engine/`, then `uv run python tools/fetch_fonts.py`. `ffmpeg` and Node must be on PATH.
 
+## Before filming
+
+A reel folder with `script.txt` and `board.json` can be watched before it is filmed. `plan <name>` guesses the word timing at the user's usual pace and puts a grey stand-in where they will be; then `play <name>` shows it. For a rendered preview, run the `storyboard` workflow with the folder name. It holds no footage, so it runs in this public repo. `cut` later replaces the stand-in with the real take, and the same `board.json` still fits because beats follow the spoken words.
+
 ## 1. Project
 
 `new <name>` makes `raw/`, `references/` and `broll/`. Copy the footage into `raw/`. If there is a script, save its spoken words as plain text in `script.txt`: captions then use the script's spelling with the footage's timing. If the user names a reel folder such as `reels/05-hinge/`, take the script and the beat plan from its `script.md`.
@@ -36,6 +40,7 @@ The cloud uses the pushed version of this repo, so commit and push new visuals o
 Read the printed list yourself before showing it:
 - A line marked `retake` that is not a repeat: set `keep` to true.
 - A false start or a repeat it missed: set `keep` to false with a `reason`.
+- A line marked `sound, no words`: something was heard that could not be transcribed. Ask the user to listen to it.
 - Names heard wrong ("cloud" for "Claude"): fix `w` in `words.json`. Leave the times alone.
 
 Then start `play <name> --no-open` in the background and give the user the address. They drop, restore, split and trim there, and it saves to `cut.json`. `cut` refuses to overwrite that file; `--force` throws their trims away, so ask first.
@@ -71,6 +76,8 @@ This can start while the user reviews the cut. `board <name>` writes a plain fir
 - `zoom`: face framing, 1.0 to 1.4.
 - `cues`: words spoken in this beat. Each one times the next element of the visual.
 - `ticks`: how many checklist items are done once this beat ends.
+- `field`: background colour set of a graphic beat, for styles that have them. `poster` has `paper`, `accent` and `ink`. Change it from one graphic to the next.
+- `captions`: false hides the captions of a beat. Use it with `poster` and `cheat`, which already show the words.
 - `motion`: what will move, in plain words, for the reviewer.
 - `missing`: footage the user still has to record. Always flag it instead of faking a real screen.
 
@@ -83,8 +90,15 @@ Visuals live in `engine/src/visuals/`, one file each:
 | `number` | `value`, `before`, `after`, `label` |
 | `prompt` | `text`, `reply`, `speed` |
 | `media` | `src` (a path inside the project), `from` in seconds, `fit`, `width`, `height`, `mark` as [x, y, w, h] in percent |
-| `versus` | `left` and `right` with `title` and `lines`, `winner` |
+| `versus` | `left` and `right` with `title`, `score` and `lines`, `winner` |
+| `poster` | `prop`, `strong` (the phrase or phrases to set large), `shape`, `size`, `tilt`. The spoken words are the headline |
+| `cheat` | `rows` with `prop`, `word`, `means`; one cue per row |
+| `game` | `games`, one or two, with `label`, `plain`, `sparks`, `end` (`eat`, `cross`, `crash`); the cue is that moment |
 | `follow` | `before`, `after` |
+
+Props are `door`, `plug`, `recipe`, `pizza`, `pizzabox`, `robot`, `scroll`, `notes` and `snake`. To add one, sculpt it in `tools/props.py`, push, and take the picture from the `props` workflow.
+
+The player's look controls save to `look` in `board.json`: `accent`, `size`, `words`, `y` and `snap`. They belong to this reel and never change the shared style.
 
 If a beat needs something else, add a file there with a default export that takes `VisualProps` from `../editor/kit`. It is picked up by name. `engine/src/reels/` holds the hand-built graphics of reels 1, 2 and 5 to borrow from. Sounds are in `engine/public/sfx/`; section 6 of the rules gives each one its job.
 

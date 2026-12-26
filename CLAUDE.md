@@ -12,4 +12,6 @@ One repo for the Instagram reels and the HOUR BY HOUR YouTube channel: the edito
 
 Skills: `insta` turns a raw script into a beat plan; `reel-edit` turns footage into a finished reel.
 
+A reel in `reels/` with `script.txt` and `board.json` can be previewed before filming with the `storyboard` workflow.
+
 Tests, type checks and smoke renders run on GitHub Actions (`ci.yml`), not on the user's computer. Trigger the `episode` workflow by hand; check `gh run list` first, because runners are shared with other repos.
