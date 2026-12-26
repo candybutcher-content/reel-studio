@@ -72,7 +72,7 @@ def framing(beat, boxes, caption):
         return None, []
     a = np.array(faces, float)
     x, chin, tall = np.median(a[:, 0] + a[:, 2] / 2), np.percentile(a[:, 1] + a[:, 3], 90), np.median(a[:, 3])
-    hair = np.percentile(a[:, 1] - 0.75 * a[:, 3], 10)
+    hair = np.percentile(a[:, 1] - 0.85 * a[:, 3], 10)
     if beat["layout"] == "mix":
         # The face box shows x 200-880, y 640-1180 of a frame placed behind it.
         s, y = float(np.clip(330 / tall, 0.65, 1.4)), np.median(a[:, 1] + a[:, 3] * 0.35)
