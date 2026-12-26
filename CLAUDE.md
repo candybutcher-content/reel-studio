@@ -1,15 +1,20 @@
 # reel-studio
 
-One repo for the Instagram reels and the HOUR BY HOUR YouTube channel: the editor, the renderers, the rules and the research.
+One repo for all video work. Each part keeps its own scripts, rules and research; the tools and lessons are common.
 
+Parts:
+- `reels/`: the user's own filmed reels. `reel_rules.md` (rulebook and channel decisions), `reel_plan.md`, `scorecard.md`, `research/` (studied reels), and one folder per reel.
+- `auto-reels/`: AI-generated reels. `workflows.md` lists the workflows to try. Nothing is built yet.
+- `youtube/`: the HOUR BY HOUR channel. `series_bible.md` (rules and episode queue), `episodes/`, `research/` (niches, reference channels, candidate videos).
+
+Common:
+- `shared/`: `lessons.md` (what worked, across all parts; read it before writing any script), `hooks_library.md`, `topics/`, `repos/` (notes on other people's tools).
 - `editor/`: Python. Rough cut, take choice, storyboard timing, player server, render cache, check after render, study of reference reels, song suggestions. Entry point `python -m editor`.
 - `engine/`: Remotion. `src/editor` + `src/visuals` render reel beats, `src/reels` holds past reels, `src/youtube` renders episodes.
 - `styles/`: saved looks for reels.
-- `docs/`: `reel_rules.md` (rulebook and channel decisions), `reel_plan.md`, `series_bible.md` (YouTube).
-- `research/`: hooks, studied reels, repo notes, topic ideas, YouTube niche data.
-- `reels/`, `episodes/`: scripts and assets per video.
+- `docs/architecture.md`: how the reel editor works.
 - `tools/morning.py`: daily page on the user's own reels (Instagram API). `connect` once, `daily` for a new page in `projects/insights/morning.html`, `hermes` schedules it on WhatsApp.
-- `projects/`: footage and renders. Ignored by git; this repo is public. Real footage is processed only in the private repo `reel-footage`, through `python -m editor cloud` and `pull`.
+- `projects/`: footage and renders. Ignored by git; this repo is public. Real footage is processed only in the private repo `reel-footage`, which runs `editor/` and `engine/` from this repo's root, through `python -m editor cloud` and `pull`.
 
 Skills: `insta` turns a raw script into a beat plan; `reel-edit` turns footage into a finished reel.
 
