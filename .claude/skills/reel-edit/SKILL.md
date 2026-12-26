@@ -88,7 +88,9 @@ Visuals live in `engine/src/visuals/`, one file each:
 
 If a beat needs something else, add a file there with a default export that takes `VisualProps` from `../editor/kit`. It is picked up by name. `engine/src/reels/` holds the hand-built graphics of reels 1, 2 and 5 to borrow from. Sounds are in `engine/public/sfx/`; section 6 of the rules gives each one its job.
 
-Stop for approval of the stills before rendering.
+The Storyboard tab of `play <name>` plays the edited reel live, with rows for beats, words, graphics and sound. Nothing is rendered for it: change `board.json` or a visual, and the page updates when the user returns to it. It uses the small preview file, so picture quality and final loudness are only right in the render.
+
+Stop for approval of the storyboard before rendering.
 
 ## 4. Render (checkpoint)
 

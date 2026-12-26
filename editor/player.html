@@ -21,7 +21,7 @@ nav button[aria-selected=true] { color:var(--paper); border-color:var(--clay); }
 #status.bad { color:var(--clay-lit); }
 main { display:grid; grid-template-columns:auto minmax(0,1fr) 300px; gap:26px; padding:8px 22px 14px; min-height:0; }
 #screen { height:100%; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; gap:10px; }
-#screen video { height:100%; min-height:0; aspect-ratio:9/16; background:var(--well); border-radius:4px; }
+#screen video,#live { height:100%; min-height:0; aspect-ratio:9/16; background:var(--well); border-radius:4px; }
 #transport { display:flex; gap:8px; align-items:center; font-variant-numeric:tabular-nums; }
 #transport output { margin-left:auto; }
 #page,#notes { overflow:auto; min-height:0; }
@@ -38,6 +38,7 @@ main { display:grid; grid-template-columns:auto minmax(0,1fr) 300px; gap:26px; p
 .beat img,.beat .blank { width:112px; aspect-ratio:9/16; border-radius:3px; display:grid; place-items:center; background:#ead7c6; font-size:13px; color:#7d6656; text-align:center; }
 .beat h3 { margin:0; font-size:18px; }
 .beat p { margin:5px 0; }
+.beat.now { background:#f2d6c4; }
 .warn { color:#9a4425; font-weight:600; }
 #problems { margin:0 0 14px; padding:12px 16px 12px 32px; background:#f2d6c4; border-radius:4px; }
 #notes h2 { font-size:17px; margin:0 0 8px; }
@@ -49,6 +50,7 @@ textarea { font:inherit; width:100%; min-height:76px; resize:vertical; backgroun
 .note button { font-size:14px; padding:2px 9px; }
 footer { padding:0 22px 16px; }
 #tools { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+#cutting { display:flex; gap:8px; }
 #tools small { color:var(--dim); margin-left:auto; }
 #strip { position:relative; overflow-x:auto; background:var(--well); border-radius:4px; height:112px; }
 #tape { position:relative; height:96px; }
@@ -60,6 +62,21 @@ footer { padding:0 22px 16px; }
 .seg i { position:absolute; top:0; bottom:0; width:10px; cursor:ew-resize; }
 .seg i:first-child { left:-4px; } .seg i:last-child { right:-4px; }
 #head { position:absolute; top:0; height:96px; width:2px; background:var(--paper); z-index:2; pointer-events:none; }
+#rows { position:relative; padding-left:86px; min-width:100%; }
+.row { position:relative; height:34px; border-bottom:2px solid var(--ink); }
+.row:last-of-type { height:52px; border-bottom:0; }
+.row > b { position:sticky; left:0; z-index:3; float:left; width:86px; height:100%; margin-left:-86px; padding:6px 0 0 12px; background:var(--well); color:var(--dim); font-weight:400; font-size:14px; }
+.row > button,.row > span { position:absolute; top:3px; bottom:3px; padding:0 7px; border-radius:3px; font-size:14px; line-height:26px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row > .block { background:rgba(217,119,87,.34); border-left:2px solid var(--clay); }
+.row > .block:hover { background:rgba(217,119,87,.46); }
+.row > .block.now { background:var(--clay); color:var(--ink); }
+.row > .word { background:none; padding:0 2px; text-overflow:clip; }
+.row > .word:hover { background:var(--raise); }
+.row > .art { background:var(--raise); }
+.row > i { position:absolute; top:3px; bottom:3px; width:2px; background:var(--clay-lit); }
+.row > canvas { position:absolute; left:0; top:0; height:50px; }
+.row > .sfx { top:auto; bottom:2px; padding:0 5px; line-height:20px; background:var(--ink); border-left:2px solid var(--clay-lit); border-radius:0; }
+#rowhead { position:absolute; top:0; bottom:0; width:2px; background:var(--paper); z-index:2; pointer-events:none; }
 [hidden] { display:none !important; }
 @media (max-width:900px) {
   body { display:block; height:auto; }
@@ -80,6 +97,7 @@ footer { padding:0 22px 16px; }
 <main>
   <section id="screen" aria-label="Preview">
     <video id="video" playsinline preload="auto"></video>
+    <div id="live" hidden></div>
     <div id="transport"><button id="play">Play</button><output id="clock"></output></div>
   </section>
   <section id="page" aria-label="Transcript or beats"></section>
@@ -91,19 +109,22 @@ footer { padding:0 22px 16px; }
 </main>
 <footer id="foot">
   <div id="tools">
-    <button id="toggle">Drop</button><button id="split">Split here</button><button id="in">Start here</button><button id="out">End here</button><button id="undo">Undo</button>
+    <span id="cutting"><button id="toggle">Drop</button><button id="split">Split here</button><button id="in">Start here</button><button id="out">End here</button><button id="undo">Undo</button></span>
     <button id="less" aria-label="Zoom timeline out">-</button><button id="more" aria-label="Zoom timeline in">+</button>
-    <small>Space plays, X drops or restores, S splits, drag an edge to trim</small>
+    <small id="hint">Space plays, X drops or restores, S splits, drag an edge to trim</small>
   </div>
-  <div id="strip"><div id="tape"><canvas id="wave"></canvas><div id="head"></div></div></div>
+  <div id="strip"><div id="tape"><canvas id="wave"></canvas><div id="head"></div></div><div id="rows" hidden></div></div>
 </footer>
 <script>
 const $ = (id) => document.getElementById(id);
 const video = $("video");
-let unsaved = null, started = false, S, view = "cut", sel = null, scale = 40, undo = [], saving = Promise.resolve();
+let unsaved = null, started = false, S, view = "cut", sel = null, live = null, liveKey = "", liveError = "", lit = "", scale = 40, wide = 140, undo = [], saving = Promise.resolve();
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const stamp = (f) => { const t = Math.max(0, f) / S.fps; return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`; };
-const now = () => Math.round(video.currentTime * S.fps);
+const isLive = () => view === "board" && live && S.jobs.length > 0;
+const frame = () => isLive() ? live.frame() : video.currentTime * S.fps;
+const now = () => Math.round(frame());
+const seek = (f) => { if (isLive()) live.seek(f); else video.currentTime = f / S.fps + 0.001; };
 const textOf = (s) => S.words.filter((w) => { const m = (w.s + w.e) / 2 * S.fps; return m >= s.start && m < s.end; }).map((w) => w.w).join(" ");
 const status = (text, bad) => { $("status").textContent = text; $("status").className = bad ? "bad" : ""; };
 
@@ -119,8 +140,23 @@ async function reload() {
   if (unsaved) return store(unsaved, false);
   try { S = await api("/api/state"); } catch (e) { return status(`Cannot load the project: ${e.message}`, true); }
   $("name").textContent = document.title = S.name; summary();
+  loadLive();
   if (started) return draw();
   started = true; setView("cut"); tick();
+}
+async function loadLive() {
+  if (S.engine === liveKey) return;
+  const key = liveKey = S.engine, url = `/preview.js?v=${key}`;
+  try {
+    const { mount } = await import(url);
+    if (key !== liveKey) return;
+    live?.unmount(); live = mount($("live")); liveError = "";
+  } catch (e) {
+    const r = await fetch(url).catch(() => null);
+    live?.unmount(); live = null;
+    liveError = r && !r.ok ? (await r.json()).error : e.message;
+  }
+  if (view === "board") setView("board"); else draw();
 }
 function store(cut, remember = true) {
   if (remember) undo.push(S.cut);
@@ -151,16 +187,24 @@ function pick(s) { sel = s.id; video.currentTime = s.start / S.fps + 0.001; draw
 function setView(v) {
   view = v; sel = null;
   const src = v === "final" ? (S.final ? `/media/out/final.mp4?v=${S.final}` : "") : v === "board" && S.final ? `/media/out/final.mp4?v=${S.final}` : "/media/media/preview.mp4";
+  if (!isLive()) live?.pause(); else video.pause();
   if (video.getAttribute("src") !== src) { if (src) video.src = src; else { video.removeAttribute("src"); video.load(); } }
   draw();
 }
 function draw() {
   document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.view === view));
-  $("foot").hidden = view !== "cut";
+  $("foot").hidden = view === "final" || (view === "board" && !isLive());
+  $("cutting").hidden = $("tape").hidden = view !== "cut";
+  $("rows").hidden = view !== "board";
+  $("strip").style.height = view === "cut" ? "" : "auto";
+  $("hint").textContent = view === "cut" ? "Space plays, X drops or restores, S splits, drag an edge to trim" : "Space plays, click a beat or a word to jump there";
+  video.hidden = isLive(); $("live").hidden = !isLive();
+  if (live && S.jobs.length) live.update(S.jobs, S.length);
   const page = $("page"), top = page.scrollTop;
   page.replaceChildren(...(view === "cut" ? lines() : beats()));
   page.scrollTop = top;
-  if (view === "cut") tape();
+  lit = "";
+  if (view === "cut") tape(); else if (isLive()) rows();
   notes(); tools();
 }
 function lines() {
@@ -176,6 +220,7 @@ function beats() {
   const out = [];
   if (S.problems.length) out.push(make("ul", { id: "problems" }, ...S.problems.map((p) => make("li", { textContent: p }))));
   if (view === "final" && !S.final) out.push(make("p", { textContent: "No render yet. Ask Claude to render the reel." }));
+  if (view === "board" && liveError) out.push(make("p", { className: "warn", textContent: `Live preview could not start: ${liveError}` }));
   if (!S.beats.length) out.push(make("p", { textContent: "No storyboard yet. Ask Claude to storyboard this cut." }));
   for (const b of S.beats) {
     const pic = b.still ? make("img", { src: b.still, alt: `Still of ${b.id}`, loading: "lazy" }) : make("div", { className: "blank", textContent: "no still yet" });
@@ -185,8 +230,9 @@ function beats() {
     if (b.motion) info.append(make("p", { textContent: `Moves: ${b.motion}` }));
     if (b.missing) info.append(make("p", { className: "warn", textContent: `Needs footage: ${b.missing}` }));
     const row = make("div", {});
-    if (S.final && b.from !== undefined) row.append(make("button", { textContent: "Jump here", onclick: () => { video.currentTime = b.from / S.fps + 0.001; } }));
-    info.append(row); out.push(make("div", { className: "beat" }, pic, info));
+    if ((isLive() || S.final) && b.from !== undefined) row.append(make("button", { textContent: "Jump here", onclick: () => seek(b.from) }));
+    info.append(row); const card = make("div", { className: "beat" }, pic, info);
+    card.dataset.beat = b.id; out.push(card);
   }
   return out;
 }
@@ -221,6 +267,28 @@ function tape() {
     $("tape").append(e);
   }
 }
+function rows() {
+  const px = (f) => f / S.fps * wide, width = Math.ceil(px(S.length));
+  const at = (e, f, n) => { e.style.left = `${86 + px(f)}px`; if (n) e.style.width = `${Math.max(2, px(n) - 2)}px`; return e; };
+  const row = (name, ...kids) => { const r = make("div", { className: "row" }, make("b", { textContent: name }), ...kids); r.style.width = `${width}px`; return r; };
+  const jump = (f) => (e) => { e.stopPropagation(); seek(f); };
+  const blocks = S.jobs.map((j) => { const e = at(make("button", { className: "block", textContent: j.id, title: j.id, onclick: jump(j.from) }), j.from, j.frames); e.dataset.beat = j.id; return e; });
+  const words = S.jobs.flatMap((j) => j.props.words.map((w) => at(make("button", { className: "word", tabIndex: -1, textContent: w.w, title: w.w, onclick: jump(j.from + w.s * S.fps) }), j.from + w.s * S.fps, (w.e - w.s) * S.fps)));
+  const art = S.jobs.flatMap((j) => {
+    const name = [j.props.title, j.props.visual?.type].filter(Boolean).join(", ");
+    return name ? [at(make("span", { className: "art", textContent: name, title: name }), j.from, j.frames), ...(j.props.visual?.cues ?? []).map((c) => at(make("i"), j.from + c))] : [];
+  });
+  const sfx = S.jobs.flatMap((j) => j.props.sfx.map((s) => at(make("span", { className: "sfx", textContent: s.name }), j.from + s.at)));
+  const canvas = make("canvas"), dpr = Math.min(devicePixelRatio, 16000 / width);
+  canvas.style.left = "86px"; canvas.style.width = `${width}px`; canvas.width = width * dpr; canvas.height = 50 * dpr;
+  const g = canvas.getContext("2d"), per = S.peaks.length / S.frames; g.scale(dpr, dpr); g.fillStyle = "#b9a596";
+  for (const j of S.jobs) for (const c of j.props.clips) for (let x = 0; x < px(c.frames); x += 3) {
+    const a = Math.floor((c.src + x / wide * S.fps) * per), h = Math.max(2, (S.peaks[a] ?? 0) * 44);
+    g.fillRect(px(j.from + c.from) + x, 25 - h / 2, 2, h);
+  }
+  $("rows").style.width = `${width + 86}px`;
+  $("rows").replaceChildren(row("Beats", ...blocks), row("Words", ...words), row("Graphics", ...art), row("Sound", canvas, ...sfx), make("div", { id: "rowhead" }));
+}
 function tools() {
   const s = chosen();
   $("toggle").textContent = s && !s.keep ? "Restore" : "Drop";
@@ -228,10 +296,10 @@ function tools() {
   $("undo").disabled = !undo.length;
 }
 const beatAt = (f) => S.beats.find((b) => f >= b.from && f < b.from + b.frames)?.id ?? "";
-const onFinal = () => view !== "cut" && S.final;
+const onFinal = () => isLive() || (view !== "cut" && S.final);
 function notes() {
   $("list").replaceChildren(...S.notes.map((n, i) => {
-    const go = make("button", { textContent: `${n.view === "final" ? "Final" : "Raw"} ${stamp(n.t * S.fps)}${n.beat ? `, ${n.beat}` : ""}`, onclick: () => { setView(n.view === "final" ? "final" : "cut"); const seek = () => { video.currentTime = n.t; }; if (video.readyState) seek(); else video.onloadedmetadata = seek; } });
+    const go = make("button", { textContent: `${n.view === "final" ? "Final" : "Raw"} ${stamp(n.t * S.fps)}${n.beat ? `, ${n.beat}` : ""}`, onclick: () => { setView(n.view !== "final" ? "cut" : view === "final" && S.final ? "final" : "board"); if (isLive() || video.readyState) seek(n.t * S.fps); else video.onloadedmetadata = () => { video.onloadedmetadata = null; seek(n.t * S.fps); }; } });
     const done = make("button", { textContent: n.done ? "Reopen" : "Done", onclick: () => saveNotes((all) => all.map((x, j) => j === i ? { ...x, done: !n.done } : x)) });
     return make("div", { className: `note${n.done ? " done" : ""}` }, make("p", { textContent: n.text }), go, " ", done);
   }));
@@ -250,16 +318,19 @@ $("add").onsubmit = async (e) => {
   $("text").value = "";
   if (!await saveNotes((all) => [...all, note])) $("text").value ||= note.text;
 };
-const play = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+const play = () => { if (isLive()) return live.playing() ? live.pause() : live.play(); if (video.paused) video.play().catch(() => {}); else video.pause(); };
 $("play").onclick = play;
-video.onplay = video.onpause = () => { $("play").textContent = video.paused ? "Play" : "Pause"; };
 $("toggle").onclick = () => toggle(chosen());
 $("split").onclick = split;
 $("in").onclick = () => { const s = chosen(); change(s.id, { start: trim(s, "start", now()) }); };
 $("out").onclick = () => { const s = chosen(); change(s.id, { end: trim(s, "end", now()) }); };
 $("undo").onclick = () => { if (undo.length) store(undo.pop(), false); };
-$("less").onclick = () => { scale = Math.max(10, scale / 1.5); tape(); };
-$("more").onclick = () => { scale = Math.min(300, scale * 1.5); tape(); };
+const zoom = (by) => {
+  if (view === "cut") { scale = Math.min(300, Math.max(10, scale * by)); tape(); } else { wide = Math.min(400, Math.max(20, wide * by)); rows(); lit = ""; }
+};
+$("rows").onclick = (e) => seek((e.clientX - $("rows").getBoundingClientRect().left - 86) / wide * S.fps);
+$("less").onclick = () => zoom(1 / 1.5);
+$("more").onclick = () => zoom(1.5);
 $("tape").onclick = (e) => { video.currentTime = (e.clientX - $("tape").getBoundingClientRect().left) / scale; };
 document.querySelectorAll("nav button").forEach((b) => { b.onclick = () => setView(b.dataset.view); });
 addEventListener("keydown", (e) => {
@@ -276,7 +347,9 @@ addEventListener("focus", reload);
 function tick() {
   requestAnimationFrame(tick);
   if (!S) return;
-  let f = video.currentTime * S.fps;
+  const f = frame(), playing = isLive() ? live.playing() : !video.paused;
+  const label = playing ? "Pause" : "Play";
+  if ($("play").textContent !== label) $("play").textContent = label;
   if (view === "cut" && !video.paused) {
     const inside = S.cut.some((s) => s.keep && f >= s.start - 0.5 && f < s.end);
     if (!inside) {
@@ -286,6 +359,19 @@ function tick() {
   }
   $("clock").textContent = stamp(f);
   $("head").style.left = `${f / S.fps * scale}px`;
+  if (!isLive()) return;
+  const x = f / S.fps * wide, strip = $("strip"), room = strip.clientWidth - 86;
+  if ($("rowhead")) $("rowhead").style.left = `${86 + x}px`;
+  if (playing && (x < strip.scrollLeft || x > strip.scrollLeft + room * 0.9)) strip.scrollLeft = x - room * 0.1;
+  const beat = beatAt(f);
+  if (beat !== lit) {
+    lit = beat;
+    document.querySelectorAll("[data-beat]").forEach((e) => {
+      const on = e.dataset.beat === beat;
+      e.classList.toggle("now", on);
+      if (on && playing && e.className.includes("beat")) e.scrollIntoView({ block: "nearest" });
+    });
+  }
 }
 reload();
 </script>
