@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import wave
@@ -23,6 +24,11 @@ def probe(path, entries, *args):
         check=True, capture_output=True, text=True,
     )
     return json.loads(out.stdout)
+
+
+def file_hash(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha1").hexdigest()[:12]
 
 
 def raw_clips(project):
@@ -71,6 +77,7 @@ def ingest(project):
     n = len(samples) // hop
     peaks = np.abs(samples[: n * hop].reshape(n, hop)).max(axis=1)
     save(media / "source.json", {
+        "id": file_hash(media / "source.mp4") + file_hash(media / "voice.wav"),
         "frames": frames,
         "clips": [{"name": c.name, "size": c.stat().st_size, "mtime": c.stat().st_mtime_ns} for c in clips],
         "peaks": [round(float(p), 2) for p in peaks],

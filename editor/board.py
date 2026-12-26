@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 
+from .media import file_hash
 from .project import ENGINE, FPS, ROOT, load, norm
 
 LAYOUTS = {"face", "mix", "full"}
@@ -112,18 +113,13 @@ def digest(*parts):
     return h.hexdigest()[:12]
 
 
-def stamp(path):
-    st = path.stat()
-    return [path.name, st.st_size, st.st_mtime_ns]
-
-
 def jobs(project, board, beats, problems):
     style_file = ROOT / "styles" / f"{board.get('style', 'clay')}.json"
     style = load(style_file)
     if style is None:
         problems.append(f"no style file {style_file.name} in styles/")
         return []
-    source = [stamp(project / "media" / n) for n in ("source.mp4", "voice.wav")]
+    source = load(project / "media" / "source.json")["id"]
     shared = b"".join(p.read_bytes() for p in sorted((ENGINE / "src" / "editor").glob("*.ts*")))
     out = []
     for beat, checklist in zip(beats, progress(board, beats)):
@@ -140,13 +136,13 @@ def jobs(project, board, beats, problems):
                 if not asset.is_relative_to(project.resolve()) or not asset.is_file():
                     problems.append(f"{beat['id']}: missing footage {src}")
                     continue
-                extra.append(stamp(asset))
+                extra.append(file_hash(asset))
         for s in beat["sfx"]:
             wav = ENGINE / "public" / "sfx" / f"{s['name']}.wav"
             if not re.fullmatch(r"[\w-]+", s["name"]) or not wav.exists():
                 problems.append(f"{beat['id']}: no sound called {s['name']}")
                 break
-            extra.append(stamp(wav)[:2])
+            extra.append(file_hash(wav))
         else:
             props = {
                 "frames": beat["frames"], "clips": beat["clips"], "words": beat["words"], "layout": beat["layout"],
