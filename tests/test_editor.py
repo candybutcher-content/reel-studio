@@ -194,6 +194,8 @@ def test_server_ranges_and_guards(server):
     assert call(url + "/media/media/x.bin", Range="bytes=-5") == (206, bytes(range(95, 100)))
     assert call(url + "/media/media/x.bin", Range="bytes=500-")[0] == 416
     assert call(url + "/media/..%2Fsecret.txt")[0] == 404
+    assert call(url + "/engine/sfx/boom.wav", Range="bytes=0-3") == (206, b"RIFF")
+    assert call(url + "/engine/..%2Fpackage.json")[0] == 404
     assert call(url + "/api/state", Host="evil.example")[0] == 403
     assert call(url + "/api/cut", [], Origin="https://evil.example", **js)[0] == 403
     assert call(url + "/api/cut", [], **{"Content-Type": "text/plain"})[0] == 403

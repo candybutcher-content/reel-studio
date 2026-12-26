@@ -1,6 +1,8 @@
 import json
 import mimetypes
 import re
+import shutil
+import subprocess
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -8,10 +10,29 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from .cut import check_cut
-from .project import FPS, load, save
+from .project import ENGINE, FPS, load, save
 from .state import build
 
 PLAYER = Path(__file__).with_name("player.html")
+PREVIEW = ENGINE / ".preview" / "preview.js"
+building = threading.Lock()
+
+
+def engine_time():
+    files = [ENGINE / "preview.mjs", *(p for d in ("editor", "visuals", "live") for p in (ENGINE / "src" / d).iterdir())]
+    # Folder times are included so that removing a visual also counts as a change.
+    return max(p.stat().st_mtime_ns for p in [*files, ENGINE / "src" / "visuals"])
+
+
+def preview_script():
+    with building:
+        if not PREVIEW.exists() or PREVIEW.stat().st_mtime_ns < engine_time():
+            PREVIEW.parent.mkdir(exist_ok=True)
+            r = subprocess.run([shutil.which("node") or "node", str(ENGINE / "preview.mjs"), str(PREVIEW)], cwd=ENGINE,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode:
+                raise RuntimeError(r.stderr.strip()[-1500:])
+        return PREVIEW.read_bytes()
 
 
 def snapshot(project):
@@ -25,6 +46,8 @@ def snapshot(project):
         "name": project.name, "fps": FPS, "frames": source["frames"], "peaks": source["peaks"],
         "words": load(project / "words.json"), "cut": load(project / "cut.json"), "length": tl["frames"],
         "problems": problems, "notes": load(project / "notes.json", []),
+        "engine": str(engine_time()),
+        "jobs": [{"id": j["id"], "from": placed[j["id"]]["from"], "frames": j["frames"], "props": j["props"]} for j in jobs],
         "final": final.stat().st_mtime_ns if final.exists() else None,
         "beats": [
             {"id": b.get("id"), "layout": b.get("layout"), "motion": b.get("motion", ""), "missing": b.get("missing", ""),
@@ -86,14 +109,22 @@ def make_server(project, port=0):
             elif path == "/api/state":
                 self.reply(200, snapshot(project))
             elif path.startswith("/media/"):
-                self.media((root / path[len("/media/"):]).resolve())
+                self.media(root, path[len("/media/"):])
+            elif path.startswith("/engine/"):
+                self.media((ENGINE / "public").resolve(), path[len("/engine/"):])
+            elif path == "/preview.js":
+                try:
+                    self.reply(200, preview_script(), "text/javascript; charset=utf-8")
+                except (RuntimeError, OSError) as e:
+                    self.reply(500, {"error": str(e)})
             else:
                 self.reply(404, {"error": "not found"})
 
         do_HEAD = do_GET
 
-        def media(self, file):
-            if not file.is_relative_to(root) or not file.is_file():
+        def media(self, folder, path):
+            file = (folder / path).resolve()
+            if not file.is_relative_to(folder) or not file.is_file():
                 return self.reply(404, {"error": "not found"})
             size = file.stat().st_size
             start, end, code = 0, size - 1, 200
