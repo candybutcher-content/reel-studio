@@ -7,6 +7,7 @@ from .check import check
 from .cloud import fetch, send
 from .cut import autocut, tighten
 from .media import ingest, read_wav, transcribe
+from .music import suggest
 from .person import track
 from .plan import is_plan, make_plan
 from .project import FPS, load, open_project, save
@@ -95,6 +96,16 @@ def cmd_render(project, args):
         report_check(found)
 
 
+def cmd_music(project, args):
+    need(project, "out/final.mp4")
+    songs, missing = suggest(project / "out" / "final.mp4", args.songs)
+    save(project / "out" / "music.json", songs)
+    for i, s in enumerate(songs, 1):
+        print(f"{i}. {s['artist']} - {s['title']}: about {s['bpm']} BPM, {s['words'] or 'no'} words heard, start near volume {s['volume']}  {s['link']}")
+    for m in missing:
+        print(f"not found: {m}")
+
+
 def cmd_study(project, args):
     video = Path(args.video)
     out = project / "references" / video.stem
@@ -153,7 +164,7 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name, fn in [("new", cmd_new), ("plan", cmd_plan), ("cut", cmd_cut), ("play", cmd_play), ("board", cmd_board),
                      ("stills", cmd_stills), ("render", cmd_render), ("notes", cmd_notes),
-                     ("study", cmd_study), ("cloud", cmd_cloud), ("pull", cmd_pull)]:
+                     ("study", cmd_study), ("music", cmd_music), ("cloud", cmd_cloud), ("pull", cmd_pull)]:
         p = sub.add_parser(name)
         p.add_argument("project")
         p.set_defaults(fn=fn, force=False)
@@ -162,6 +173,8 @@ def main():
         if name == "cut":
             p.add_argument("--model", default="small")
             p.add_argument("--prompt", default="Claude, Claude Code, Anthropic, MCP, AI agents.")
+        if name == "music":
+            p.add_argument("songs", nargs="+", metavar="ARTIST - TITLE")
         if name == "study":
             p.add_argument("video")
         if name == "cloud":
