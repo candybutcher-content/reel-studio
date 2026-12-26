@@ -8,6 +8,7 @@ One repo for the Instagram reels and the HOUR BY HOUR YouTube channel: the edito
 - `docs/`: `reel_rules.md` (rulebook and channel decisions), `reel_plan.md`, `series_bible.md` (YouTube).
 - `research/`: hooks, studied reels, repo notes, topic ideas, YouTube niche data.
 - `reels/`, `episodes/`: scripts and assets per video.
+- `tools/morning.py`: daily page on the user's own reels (Instagram API). `connect` once, `daily` for a new page in `projects/insights/morning.html`, `hermes` schedules it on WhatsApp.
 - `projects/`: footage and renders. Ignored by git; this repo is public. Real footage is processed only in the private repo `reel-footage`, through `python -m editor cloud` and `pull`.
 
 Skills: `insta` turns a raw script into a beat plan; `reel-edit` turns footage into a finished reel.
