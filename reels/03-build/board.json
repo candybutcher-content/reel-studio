@@ -1,0 +1,462 @@
+{
+ "style": "poster",
+ "checklist": [
+  "1 GIANT PROMPT",
+  "4 TINY PROMPTS",
+  "THE SCORE"
+ ],
+ "beats": [
+  {
+   "id": "hook",
+   "anchor": "Your giant prompt",
+   "layout": "mix",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {
+       "label": "1 PROMPT",
+       "end": "cross"
+      },
+      {
+       "label": "4 PROMPTS",
+       "sparks": true
+      }
+     ]
+    },
+    "cues": [
+     "breaking",
+     "quietly"
+    ]
+   },
+   "field": "ink",
+   "sfx": [
+    {
+     "name": "thud"
+    }
+   ],
+   "motion": "both games already running on the first frame",
+   "missing": "screen recordings of both games"
+  },
+  {
+   "id": "twice",
+   "anchor": "I built the same",
+   "layout": "face",
+   "visual": {
+    "type": "slam",
+    "props": {
+     "lines": [
+      "SAME GAME",
+      "BUILT TWICE"
+     ]
+    },
+    "cues": [
+     "game",
+     "twice"
+    ]
+   },
+   "zoom": 1.15,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "two lines slam in"
+  },
+  {
+   "id": "wishes",
+   "anchor": "Same Claude",
+   "layout": "mix",
+   "visual": {
+    "type": "list",
+    "props": {
+     "items": [
+      "Orange and black",
+      "Sparks",
+      "Sounds",
+      "Shake on death",
+      "Gets faster"
+     ]
+    },
+    "cues": [
+     "Same Claude",
+     "Claude",
+     "same five",
+     "five",
+     "wishes"
+    ]
+   },
+   "field": "paper",
+   "sfx": [
+    {
+     "name": "pop",
+     "on": "wishes"
+    }
+   ],
+   "motion": "five wishes light up"
+  },
+  {
+   "id": "round-one",
+   "anchor": "Round one",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "scroll",
+     "strong": "one giant prompt"
+    }
+   },
+   "field": "accent",
+   "captions": false,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "the scroll drops in"
+  },
+  {
+   "id": "essay",
+   "anchor": "You are a",
+   "layout": "mix",
+   "visual": {
+    "type": "prompt",
+    "props": {
+     "text": "You are a world-class senior game developer with 20 years of experience in HTML5 canvas games. Your task is to create a production-quality, highly polished implementation of the classic Snake game...",
+     "speed": 80
+    },
+    "cues": [
+     "You"
+    ]
+   },
+   "field": "ink",
+   "sfx": [
+    {
+     "name": "key"
+    }
+   ],
+   "motion": "the prompt types itself, too fast to read; say it in a posh voice"
+  },
+  {
+   "id": "three-hundred",
+   "anchor": "Three hundred",
+   "layout": "full",
+   "visual": {
+    "type": "number",
+    "props": {
+     "value": 300,
+     "label": "words"
+    },
+    "cues": [
+     "three"
+    ]
+   },
+   "field": "accent",
+   "sfx": [
+    {
+     "name": "tick",
+     "on": "three"
+    }
+   ],
+   "motion": "counts up to 300"
+  },
+  {
+   "id": "looks-great",
+   "anchor": "And it looks",
+   "layout": "mix",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {}
+     ]
+    }
+   },
+   "field": "ink",
+   "motion": "clean gameplay",
+   "missing": "screen recording: round 1 game"
+  },
+  {
+   "id": "forgot",
+   "anchor": "But it quietly",
+   "layout": "face",
+   "visual": {
+    "type": "slam",
+    "props": {
+     "lines": [
+      "NO SPARKS"
+     ]
+    },
+    "cues": [
+     "sparks"
+    ]
+   },
+   "zoom": 1.25,
+   "sfx": [
+    {
+     "name": "glitch",
+     "on": "sparks"
+    }
+   ],
+   "motion": "lean in"
+  },
+  {
+   "id": "through",
+   "anchor": "And look",
+   "layout": "full",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {
+       "end": "cross"
+      }
+     ]
+    },
+    "cues": [
+     "through"
+    ]
+   },
+   "field": "ink",
+   "ticks": 1,
+   "sfx": [
+    {
+     "name": "glitch",
+     "on": "itself"
+    }
+   ],
+   "motion": "the snake crosses itself, freezes and gets circled",
+   "missing": "screen recording: the round 1 bug"
+  },
+  {
+   "id": "round-two",
+   "anchor": "Round two",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "notes",
+     "strong": "Four tiny prompts"
+    }
+   },
+   "field": "paper",
+   "captions": false,
+   "sfx": [
+    {
+     "name": "whoosh"
+    }
+   ],
+   "motion": "four notes land"
+  },
+  {
+   "id": "prompt-1",
+   "anchor": "One, make a",
+   "layout": "mix",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {
+       "label": "make a snake game",
+       "plain": true
+      }
+     ]
+    }
+   },
+   "field": "paper",
+   "sfx": [
+    {
+     "name": "click"
+    }
+   ],
+   "motion": "plain green snake",
+   "missing": "screen recording: after prompt 1"
+  },
+  {
+   "id": "prompt-2",
+   "anchor": "Two, orange",
+   "layout": "full",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {
+       "label": "orange and black"
+      }
+     ]
+    }
+   },
+   "field": "ink",
+   "sfx": [
+    {
+     "name": "click"
+    }
+   ],
+   "motion": "same game, new colours",
+   "missing": "screen recording: after prompt 2"
+  },
+  {
+   "id": "prompt-3",
+   "anchor": "Three, sparks",
+   "layout": "mix",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {
+       "label": "sparks when it eats",
+       "sparks": true
+      }
+     ]
+    },
+    "cues": [
+     "eats"
+    ]
+   },
+   "field": "ink",
+   "sfx": [
+    {
+     "name": "click"
+    },
+    {
+     "name": "pop",
+     "on": "eats"
+    }
+   ],
+   "motion": "sparks on the bite",
+   "missing": "screen recording: after prompt 3"
+  },
+  {
+   "id": "prompt-4",
+   "anchor": "Four, shake",
+   "layout": "full",
+   "visual": {
+    "type": "game",
+    "props": {
+     "games": [
+      {
+       "label": "shake when I die",
+       "sparks": true,
+       "end": "crash"
+      }
+     ]
+    },
+    "cues": [
+     "die"
+    ]
+   },
+   "field": "ink",
+   "ticks": 2,
+   "sfx": [
+    {
+     "name": "click"
+    },
+    {
+     "name": "boom",
+     "on": "die"
+    }
+   ],
+   "motion": "speeds up, hits the wall, the board shakes",
+   "missing": "screen recording: after prompt 4"
+  },
+  {
+   "id": "score",
+   "anchor": "Giant prompt, four",
+   "layout": "full",
+   "visual": {
+    "type": "versus",
+    "props": {
+     "left": {
+      "title": "1 GIANT",
+      "lines": [
+       "4 of 5 wishes",
+       "1 bug"
+      ]
+     },
+     "right": {
+      "title": "4 TINY",
+      "lines": [
+       "5 of 5 wishes",
+       "0 bugs"
+      ]
+     },
+     "winner": "right"
+    },
+    "cues": [
+     "Giant",
+     "Small",
+     "five out"
+    ]
+   },
+   "title": "THE SCORE",
+   "field": "paper",
+   "ticks": 3,
+   "sfx": [
+    {
+     "name": "rise"
+    },
+    {
+     "name": "ding",
+     "on": "five out"
+    }
+   ],
+   "motion": "the winning side turns red"
+  },
+  {
+   "id": "bigger",
+   "anchor": "And the bigger",
+   "layout": "face",
+   "zoom": 1.12,
+   "motion": "slower, to the lens"
+  },
+  {
+   "id": "one-job",
+   "anchor": "So give every",
+   "layout": "full",
+   "visual": {
+    "type": "poster",
+    "props": {
+     "prop": "snake",
+     "strong": "one job"
+    }
+   },
+   "field": "accent",
+   "captions": false,
+   "sfx": [
+    {
+     "name": "thud"
+    }
+   ],
+   "motion": "the snake swings in"
+  },
+  {
+   "id": "comment",
+   "anchor": "Comment SNAKE",
+   "layout": "face",
+   "visual": {
+    "type": "follow",
+    "props": {
+     "before": "Comment",
+     "after": "SNAKE"
+    },
+    "cues": [
+     "SNAKE"
+    ]
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "on": "SNAKE"
+    }
+   ],
+   "motion": "point down at the comments"
+  },
+  {
+   "id": "sign-off",
+   "anchor": "And I will",
+   "layout": "face",
+   "zoom": 1.15,
+   "motion": "same pose as the first face shot"
+  }
+ ]
+}
