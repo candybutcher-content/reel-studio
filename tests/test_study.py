@@ -38,8 +38,8 @@ def test_cuts(tmp_path):
 
 
 def test_second_sheet(tmp_path):
-    frames = np.zeros((82, 96, 160, 3), np.uint8)
-    frames.reshape(41, 2, 96, 160, 3)[1::2] = 255
+    frames = np.zeros((41 * 8, 96, 160, 3), np.uint8)
+    frames.reshape(41, 8, 96, 160, 3)[1::2] = 255
     assert reel(tmp_path, frames)["rhythm"]["shots"] == 41
     assert (tmp_path / "study/shots-2.jpg").read_bytes().startswith(b"\xff\xd8")
 

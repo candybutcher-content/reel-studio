@@ -168,7 +168,7 @@ def soundtrack(video, model, cuts):
         wav = Path(folder) / "speech.wav"
         result = subprocess.run([
             "ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-map", "0:a:0",
-            "-af", "aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,ebur128=peak=sample:framelog=verbose",
+            "-af", "aresample=48000:async=1:first_pts=0,ebur128=peak=sample:framelog=verbose,aresample=16000",
             "-ac", "1", "-ar", "16000", str(wav),
         ], capture_output=True, check=True)
         summary = result.stderr.decode(errors="replace").split("Summary:")[-1]
