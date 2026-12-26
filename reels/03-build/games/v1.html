@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Snake</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center}
+canvas{background:#1d1d1d;border:2px solid #444;margin-top:10px}
+#info{margin:10px}
+button{padding:6px 14px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="info">Score: <span id="score">0</span> | Best: <span id="best">0</span> <button id="restart">Restart</button></div>
+<canvas id="c" width="400" height="400"></canvas>
+<p>Arrow keys / WASD to move. Space to pause.</p>
+<script>
+const N=20,S=20,ctx=document.getElementById('c').getContext('2d');
+let snake,dir,next,food,score,over,paused,timer,best=+localStorage.getItem('snakeBest')||0;
+document.getElementById('best').textContent=best;
+function placeFood(){
+  do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}
+  while(snake.some(s=>s.x==food.x&&s.y==food.y));
+}
+function start(){
+  snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  dir=next={x:1,y:0};score=0;over=false;paused=false;
+  document.getElementById('score').textContent=0;
+  placeFood();
+  clearInterval(timer);timer=setInterval(tick,110);draw();
+}
+function tick(){
+  if(over||paused)return;
+  dir=next;
+  const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x==h.x&&s.y==h.y)){
+    over=true;
+    if(score>best){best=score;localStorage.setItem('snakeBest',best);document.getElementById('best').textContent=best;}
+    draw();return;
+  }
+  snake.unshift(h);
+  if(h.x==food.x&&h.y==food.y){score++;document.getElementById('score').textContent=score;placeFood();}
+  else snake.pop();
+  draw();
+}
+function draw(){
+  ctx.clearRect(0,0,400,400);
+  ctx.fillStyle='#e55';ctx.fillRect(food.x*S+2,food.y*S+2,S-4,S-4);
+  snake.forEach((s,i)=>{ctx.fillStyle=i?'#4c8':'#8fa';ctx.fillRect(s.x*S+1,s.y*S+1,S-2,S-2);});
+  ctx.fillStyle='#fff';ctx.font='24px sans-serif';ctx.textAlign='center';
+  if(over)ctx.fillText('Game over',200,200);
+  else if(paused)ctx.fillText('Paused',200,200);
+}
+const keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+document.addEventListener('keydown',e=>{
+  if(e.key==' '){e.preventDefault();if(!over){paused=!paused;draw();}return;}
+  const k=keys[e.key];
+  if(!k)return;
+  e.preventDefault();
+  if(k[0]!==-dir.x||k[1]!==-dir.y)next={x:k[0],y:k[1]};
+});
+document.getElementById('restart').onclick=e=>{e.target.blur();start();};
+start();
+</script>
+</body>
+</html>
