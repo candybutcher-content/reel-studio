@@ -304,7 +304,7 @@
     "props": {
      "games": [
       {
-       "label": "sparks when it eats",
+       "label": "sparks and a sound when it eats",
        "sparks": true
       }
      ]
@@ -335,7 +335,7 @@
     "props": {
      "games": [
       {
-       "label": "shake when I die",
+       "label": "shake when I die, faster as I eat",
        "sparks": true,
        "end": "crash"
       }

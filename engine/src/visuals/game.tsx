@@ -55,7 +55,7 @@ export default ({ props, cues, f, style }: VisualProps<{ games: Game[] }>) => {
     <div style={{ display: "flex", gap: 24 }}>
       {props.games.map((game, i) => (
         <div key={i}>
-          {game.label ? <div style={{ height: 96, fontFamily: style.fonts.body, fontWeight: 900, fontSize: two ? 58 : 52, letterSpacing: "-0.02em", color: style.colors.paper, whiteSpace: "nowrap" }}>{game.label}</div> : null}
+          {game.label ? <div style={{ height: 96, fontFamily: style.fonts.body, fontWeight: 900, fontSize: two ? 58 : 48, letterSpacing: "-0.02em", color: style.colors.paper, whiteSpace: "nowrap" }}>{game.label}</div> : null}
           <Board game={game} cue={cues[i] ?? cues[0] ?? 40} f={f} cell={two ? 39 : 70} style={style} />
         </div>
       ))}
