@@ -1,7 +1,7 @@
 import { Img, interpolate, staticFile } from "remotion";
 import { FPS, clamp, mix, pop, type VisualProps } from "../editor/kit";
 
-type Props = { prop: string; strong?: string; shape?: "circle" | "square"; size?: number; tilt?: number };
+type Props = { prop: string; strong?: string | string[]; shape?: "circle" | "square"; size?: number; tilt?: number };
 
 const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
@@ -14,8 +14,12 @@ export default ({ props, f, style, words }: VisualProps<Props>) => {
     if (words[i + 1] && (/[.?!]$/.test(w.w) || (/,$/.test(w.w) && lines[lines.length - 1].length > 4))) lines.push([]);
   });
   const line = lines.filter((l) => l.length && l[0].s * FPS - 2 <= f).pop() ?? lines[0];
-  const strong = (props.strong ?? "").split(/\s+/).map(norm).filter(Boolean);
-  const start = strong.length ? line.findIndex((_, i) => strong.every((s, k) => line[i + k] && norm(line[i + k].w) === s)) : -1;
+  let start = -1, strong: string[] = [];
+  for (const phrase of [props.strong ?? []].flat()) {
+    const want = phrase.split(/\s+/).map(norm);
+    const i = line.findIndex((_, n) => want.every((s, k) => line[n + k] && norm(line[n + k].w) === s));
+    if (i >= 0) [start, strong] = [i, want];
+  }
   const parts = start < 0 ? [{ big: false, ws: line }] : [
     { big: false, ws: line.slice(0, start) }, { big: true, ws: line.slice(start, start + strong.length) }, { big: false, ws: line.slice(start + strong.length) },
   ].filter((p) => p.ws.length);

@@ -7,7 +7,7 @@ type Point = [number, number];
 const COLS = 12, ROWS = 10;
 const ROUTES = {
   eat: { from: [1, 6], moves: "RRRRRUUURRRRDDDDDLLLLLLLUU", length: 4, food: [6, 15], key: 6 },
-  cross: { from: [1, 5], moves: "RRRRRRRDDLLLLUUUUU", length: 13, food: [], key: 15 },
+  cross: { from: [1, 5], moves: "RRRRRRRDDLLLLUUUUU", length: 17, food: [], key: 15 },
   crash: { from: [1, 8], moves: "RRRRRUUUURRRRR", length: 8, food: [5], key: 14 },
 } as const;
 const STEP: Record<string, Point> = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
@@ -17,8 +17,8 @@ const Board = ({ game, cue, f, cell, style }: { game: Game; cue: number; f: numb
   const route = ROUTES[end];
   const path: Point[] = [[...route.from]];
   for (const m of route.moves) path.push([path[path.length - 1][0] + STEP[m][0], path[path.length - 1][1] + STEP[m][1]]);
-  // The key step (the bite, the crossing or the wall) lands on the cue. Only a bite lets the snake move on.
-  const t = end === "eat" ? Math.min((route.key * f) / cue, path.length - 1.01) : route.key * Math.min(1, f / cue) ** (end === "crash" ? 1.5 : 1);
+  // The key step (the bite, the crossing or the wall) lands on the cue. A crossing freezes just past the body.
+  const t = end === "eat" ? Math.min((route.key * f) / cue, path.length - 1.01) : end === "cross" ? Math.min(route.key + 1.4, (route.key * f) / cue) : route.key * Math.min(1, f / cue) ** 1.5;
   const at = (s: number): Point => {
     const c = Math.max(0, Math.min(path.length - 1, s)), i = Math.floor(c), n = path[Math.min(i + 1, path.length - 1)];
     return [path[i][0] + (n[0] - path[i][0]) * (c - i) + Math.min(0, s), path[i][1] + (n[1] - path[i][1]) * (c - i)];
@@ -42,7 +42,7 @@ const Board = ({ game, cue, f, cell, style }: { game: Game; cue: number; f: numb
       }) : null}
       {end === "cross" ? (
         <svg viewBox={`0 0 ${COLS} ${ROWS}`} style={{ position: "absolute", inset: 0 }}>
-          <circle cx={3.5} cy={5.5} r={1.45} pathLength={1} fill="none" stroke={style.colors.alert} strokeWidth={0.2} strokeDasharray="1 1" strokeDashoffset={interpolate(since, [-3, 6], [1, 0], clamp)} />
+          <circle cx={4.5} cy={5.5} r={1.45} pathLength={1} fill="none" stroke={style.colors.alert} strokeWidth={0.2} strokeDasharray="1 1" strokeDashoffset={interpolate(since, [-3, 6], [1, 0], clamp)} />
         </svg>
       ) : null}
     </div>
