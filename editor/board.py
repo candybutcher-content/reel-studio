@@ -123,7 +123,7 @@ def jobs(project, board, beats, problems):
     if style is None:
         problems.append(f"no style file {style_file.name} in styles/")
         return []
-    source = (project / "media" / "source.json").read_bytes()
+    source = [stamp(project / "media" / n) for n in ("source.mp4", "voice.wav")]
     shared = b"".join(p.read_bytes() for p in sorted((ENGINE / "src" / "editor").glob("*.ts*")))
     out = []
     for beat, checklist in zip(beats, progress(board, beats)):
