@@ -100,7 +100,7 @@ footer { padding:0 22px 16px; }
 <script>
 const $ = (id) => document.getElementById(id);
 const video = $("video");
-let S, view = "cut", sel = null, scale = 40, undo = [], saving = Promise.resolve();
+let unsaved = null, S, view = "cut", sel = null, scale = 40, undo = [], saving = Promise.resolve();
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const stamp = (f) => { const t = Math.max(0, f) / S.fps; return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`; };
 const now = () => Math.round(video.currentTime * S.fps);
@@ -116,16 +116,18 @@ async function api(path, data) {
 const summary = () => status(`${stamp(S.length)} kept of ${stamp(S.frames)}`);
 async function reload() {
   await saving;
+  if (unsaved) return store(unsaved, false);
   try { S = await api("/api/state"); } catch (e) { return status(`Cannot load the project: ${e.message}`, true); }
   $("name").textContent = document.title = S.name; summary(); draw();
 }
 function store(cut, remember = true) {
   if (remember) undo.push(S.cut);
-  S.cut = cut; draw(); status("Saving");
+  S.cut = unsaved = cut; draw(); status("Saving");
   saving = saving.then(() => api("/api/cut", cut)).then((r) => {
-    if (S.cut !== cut) return;
+    if (unsaved !== cut) return;
+    unsaved = null;
     S = r; summary(); draw();
-  }).catch((e) => status(`Not saved: ${e.message}`, true));
+  }).catch((e) => status(`Not saved, will retry when you return to this window: ${e.message}`, true));
 }
 const change = (id, patch) => store(S.cut.map((s) => s.id === id ? { ...s, ...patch } : s));
 const chosen = () => S.cut.find((s) => s.id === sel);
@@ -234,6 +236,7 @@ function notes() {
 }
 async function saveNotes(list) {
   await saving;
+  if (unsaved) return status("Your trims are not saved yet, so the note was not added", true);
   try { S = await api("/api/notes", list); draw(); return true; } catch (e) { status(`Note not saved: ${e.message}`, true); }
 }
 $("add").onsubmit = async (e) => {
