@@ -4,7 +4,7 @@ import re
 
 from .media import file_hash
 from .person import framing
-from .project import ENGINE, FPS, ROOT, load, norm
+from .project import ENGINE, FPS, ROOT, SAFE, load, norm
 
 LAYOUTS = {"face", "mix", "full"}
 PERSON = {"behind", "silhouette", "cutout"}
@@ -117,7 +117,7 @@ def digest(*parts):
     return h.hexdigest()[:12]
 
 
-LOOK = {"size": (44, 90), "words": (1, 5), "y": (1100, 1600), "snap": (80, 320)}
+LOOK = {"size": (44, 90), "words": (1, 5), "y": (1100, 1400), "snap": (80, 320)}
 
 
 def check_look(look):
@@ -140,6 +140,8 @@ def styled(style, look):
     captions.update({k: look[k] for k in ("size", "words") if k in look})
     if "y" in look:
         captions["y"] = {**captions["y"], "face": look["y"]}
+    # One caption line is 1.12 times the text size plus 24 px of padding.
+    captions["y"] = {k: min(y, int(SAFE - captions["size"] * 1.12 - 24)) for k, y in captions["y"].items()}
     if "snap" in look:
         motion["stiffness"] = look["snap"]
     return {**style, "captions": captions, "motion": motion}

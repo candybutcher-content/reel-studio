@@ -85,10 +85,10 @@ def framing(beat, boxes, caption):
     hair = np.median(a[:, 4])
     faces = [f[:4] for f in faces]
     if beat["layout"] == "mix":
-        # The face box shows x 200-880, y 640-1180 of a frame placed behind it.
-        s, y = float(np.clip(330 / tall, 0.65, 1.4)), np.median(a[:, 1] + a[:, 3] * 0.35)
+        # The face box shows x 200-880, y 640-1460 of a frame placed behind it. Instagram covers all but its top 460 px, so the face goes there.
+        s, y = float(np.clip(270 / tall, 0.65, 1.4)), np.median(a[:, 1] + a[:, 3] * 0.35)
         px = max(min(540, 200 + x * s), 880 - (W - x) * s)
-        py = max(min(910, 640 + y * s), 1180 - (H - y) * s)
+        py = max(min(903, 640 + y * s), 1460 - (H - y) * s)
         return {"from": [round(x), round(y)], "to": [round(px), round(py)], "scale": round(s, 3), "head": 0}, faces
     # Zooming from the bottom edge lifts the chin and never shows an empty border.
     scale = max(beat.get("zoom", 1.0), (H - caption + 45) / max(1, H - chin))

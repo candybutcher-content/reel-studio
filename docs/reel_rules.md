@@ -198,7 +198,7 @@ Pick one sign-off line and end every reel with it, in clay. Viewers learn to wai
 - **Spoken captions:** 1-4 words per chunk, word-synced to whisper timestamps, white, heavy weight. One key word per line in clay `#D97757`. [strong: 9 of 11 reels]
 - Keep text white first: at most 2 accent colours, and colour only the payoff word, never a whole sentence. [some: video-autopilot-kit]
 - The caption band never moves within a reel. Keep it beside or below the face, never over it. [strong]
-- **Safe zone (1080x1920):** keep text out of the top ~12-15% and bottom ~20-25%. Captions sit at 55-70% of frame height; hooks and titles in the upper-centre. Check every layout against a 900x1400 centred box. The repos disagree on exact numbers; this band satisfies all of them. [folklore numbers, consistent direction]
+- **Safe zone (1080x1920):** Instagram covers the top 220 px, the bottom 420 px and 130 px on the right of the lower half; the editor keeps captions and faces above y 1500. Beyond that, keep text out of the top ~12-15% and bottom ~20-25%. Captions sit at 55-70% of frame height; hooks and titles in the upper-centre. Check every layout against a 900x1400 centred box. The repos disagree on exact numbers; this band satisfies all of them. [folklore numbers, consistent direction]
 - Headline per beat: 7 words at most, written as a headline, not a transcript. [some: claude-content-skills]
 - **Mute pass:** read the on-screen text with sound off. If the reel doesn't make sense, rewrite. [strong]
 - Put the title or promise in the upper third for the first 2-10 s, then drop it once the first point starts. [strong: `DaN_z9OuWxs`, `DdTqAFHz-Y0`, `Db-zJhiuXP3`]

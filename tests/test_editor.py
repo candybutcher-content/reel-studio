@@ -305,7 +305,7 @@ def test_framing_keeps_the_chin_clear_and_the_frame_full(face, layout):
     beat = {"layout": layout, "zoom": 1.0, "clips": [{"from": 0, "src": 30, "frames": 60}]}
     aim, faces = framing(beat, [face] * 40, 1440)
     x, y, w, h, _ = face
-    left, top, right, bottom = (0, 0, 1080, 1920) if layout == "face" else (200, 640, 880, 1180)
+    left, top, right, bottom = (0, 0, 1080, 1920) if layout == "face" else (200, 640, 880, 1460)
     a, b = shown(aim, 0, 0), shown(aim, 1080, 1920)
     assert a[0] <= left + 1 and a[1] <= top + 1 and b[0] >= right - 1 and b[1] >= bottom - 1
     if layout == "face" and y + h < 1550:
@@ -319,6 +319,13 @@ def test_words_behind_the_head_clear_the_tighter_shot_after_a_jump_cut():
     two = {"layout": "face", "clips": [clip, {"from": 30, "src": 90, "frames": 30}]}
     boxes = [[300, 950, 460, 460, 750]] * 40
     assert framing(two, boxes, 1440)[0]["head"] < framing(one, boxes, 1440)[0]["head"] - 100
+
+
+def test_captions_end_above_instagrams_own_text():
+    for name in ("clay", "poster"):
+        for look in ({}, {"size": 90, "y": 1400}, {"size": 44}):
+            c = styled(load(ROOT / "styles" / f"{name}.json"), look)["captions"]
+            assert all(y + c["size"] * 1.12 + 24 <= 1500 for y in c["y"].values())
 
 
 def test_faces_missed_by_the_detector_are_filled():

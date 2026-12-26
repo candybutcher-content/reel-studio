@@ -19,7 +19,7 @@ const empty: BeatProps = {
   style: {
     colors: { ink: "#17100B", paper: "#FBEFE3", accent: "#D97757", accentLight: "#F2A98A", alert: "#FF3B30", card: "#2A1D16" },
     fonts: { display: "Tanker", body: "Satoshi" },
-    captions: { size: 66, words: 3, y: { face: 1290, mix: 1215, full: 1480 } },
+    captions: { size: 66, words: 3, y: { face: 1395, mix: 925, full: 1395 } },
     motion: { damping: 15, stiffness: 220 },
   },
 };

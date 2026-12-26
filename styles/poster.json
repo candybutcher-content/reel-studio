@@ -6,6 +6,6 @@
     "ink": { "ink": "#15110D", "paper": "#F3E8D2", "accent": "#E5381F", "accentLight": "#F08A6E", "card": "#2B241D" }
   },
   "fonts": { "display": "Tanker, Impact, sans-serif", "body": "Satoshi, 'Segoe UI', sans-serif" },
-  "captions": { "size": 66, "words": 3, "y": { "face": 1440, "mix": 1215, "full": 1480 } },
+  "captions": { "size": 66, "words": 3, "y": { "face": 1395, "mix": 925, "full": 1395 } },
   "motion": { "damping": 17, "stiffness": 200 }
 }

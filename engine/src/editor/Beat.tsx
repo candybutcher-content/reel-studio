@@ -3,7 +3,8 @@ import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, static
 import { Display, FPS, clamp, fit, mix, pop, type BeatProps } from "./kit";
 import { visuals } from "./visuals";
 
-const BOX = { left: 200, top: 1320, width: 680, height: 540 };
+// Instagram covers everything below y 1500, so only the shoulders go there.
+const BOX = { left: 200, top: 1040, width: 680, height: 820 };
 
 // Moves the footage, and everything drawn on it, as one piece.
 const Shot: FC<BeatProps & { children: ReactNode }> = ({ clips, layout, zoom, aim, children }) => {
@@ -14,7 +15,7 @@ const Shot: FC<BeatProps & { children: ReactNode }> = ({ clips, layout, zoom, ai
   const settle = 1 + 0.05 * interpolate(f - (clips[at]?.from ?? 0), [0, 7], [1, 0], clamp);
   const drift = 1 + 0.03 * interpolate(f, [0, 120], [0, 1], clamp);
   // Without a tracked face, shots zoom from about where a chin is, so it does not slide under the captions.
-  const { from, to, scale } = aim ?? (layout === "face" ? { from: [540, 1300], to: [540, 1300], scale: zoom } : { from: [540, 900], to: [540, 900], scale: 1.1 });
+  const { from, to, scale } = aim ?? (layout === "face" ? { from: [540, 1300], to: [540, 1300], scale: zoom } : { from: [540, 900], to: [540, 900], scale: 0.75 });
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${to[0]}px, ${to[1]}px) scale(${(scale + cut) * settle * drift}) translate(${-from[0]}px, ${-from[1]}px)` }}>
       {children}
@@ -161,10 +162,10 @@ export const Beat: FC<BeatProps> = (given) => {
   // Words behind the head reach a little below the top of the hair.
   const back = p.person ? { top: p.checklist || p.clock !== null ? 350 : 250, height: 0 } : null;
   if (back) back.height = Math.max(260, (p.aim?.head ?? 640) + 85 - back.top);
-  const area = back ?? (p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 810 } : { top: 370, height: p.captions ? 1060 : 1160 });
+  const area = back ?? (p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 535 } : { top: 370, height: p.captions ? 1005 : 1130 });
   const head = p.title ? 170 : 0;
-  // On a face shot graphics stay in the strip above the head, so they are drawn at half size.
-  const scale = p.layout === "face" && !back ? 0.5 : 1;
+  // On a face shot graphics stay in the strip above the head, so they are drawn at half size. The strip above the face box is short too.
+  const scale = back ? 1 : { face: 0.5, mix: 0.8, full: 1 }[p.layout];
   return (
     <AbsoluteFill style={{ background: colors.ink, overflow: "hidden" }}>
       {p.layout === "face" || field ? null : <AbsoluteFill style={{ backgroundImage: `url(${staticFile("grain.png")})`, opacity: 0.6 }} />}

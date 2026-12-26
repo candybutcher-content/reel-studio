@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine"
 FPS = 30
 W, H = 1080, 1920
+# Instagram draws its own text and buttons below this line (bottom 420 px).
+SAFE = 1500
 
 
 def open_project(name):
