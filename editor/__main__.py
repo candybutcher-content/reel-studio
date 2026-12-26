@@ -5,6 +5,7 @@ from .board import draft
 from .cloud import fetch, send
 from .cut import autocut, tighten
 from .media import ingest, read_wav, transcribe
+from .plan import is_plan, make_plan
 from .project import FPS, load, open_project, save
 from .render import join, run_engine
 from .server import make_server
@@ -23,8 +24,16 @@ def cmd_new(project, args):
     print(f"put footage in {project / 'raw'}")
 
 
+def cmd_plan(project, args):
+    if (project / "cut.json").exists() and not is_plan(project):
+        raise SystemExit(f"{project.name} already holds real footage")
+    words, frames = make_plan(project)
+    print(f"{words} words, about {frames / FPS:.1f} s")
+    cmd_board(project, args)
+
+
 def cmd_cut(project, args):
-    if (project / "cut.json").exists() and not args.force:
+    if (project / "cut.json").exists() and not args.force and not is_plan(project):
         raise SystemExit("cut.json already exists and may hold your trims; pass --force to start over")
     need(project, "raw")
     frames = ingest(project)
@@ -115,12 +124,12 @@ def report(problems):
 def main():
     parser = argparse.ArgumentParser(prog="python -m editor")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name, fn in [("new", cmd_new), ("cut", cmd_cut), ("play", cmd_play), ("board", cmd_board),
+    for name, fn in [("new", cmd_new), ("plan", cmd_plan), ("cut", cmd_cut), ("play", cmd_play), ("board", cmd_board),
                      ("stills", cmd_stills), ("render", cmd_render), ("notes", cmd_notes),
                      ("cloud", cmd_cloud), ("pull", cmd_pull)]:
         p = sub.add_parser(name)
         p.add_argument("project")
-        p.set_defaults(fn=fn)
+        p.set_defaults(fn=fn, force=False)
         if name in ("cut", "board", "render", "cloud", "pull"):
             p.add_argument("--force", action="store_true")
         if name == "cut":

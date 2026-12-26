@@ -1,0 +1,45 @@
+name: storyboard
+
+# Renders a reel from its script and board before it is filmed, with a placeholder instead of the creator.
+on:
+  workflow_dispatch:
+    inputs:
+      reel:
+        description: "Folder under reels/ with script.txt and board.json"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storyboard-${{ inputs.reel }}
+  cancel-in-progress: true
+
+jobs:
+  storyboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      REEL: ${{ inputs.reel }}
+      REEL_CONCURRENCY: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci --no-audit --no-fund
+        working-directory: engine
+      - run: uv run python tools/fetch_fonts.py
+      - run: uv run python -m editor plan "$REEL" && uv run python -m editor render "$REEL"
+      - run: ffmpeg -v error -y -i "projects/$REEL/out/final.mp4" -vf "fps=1,scale=270:-1,tile=8x7" -frames:v 1 "projects/$REEL/out/sheet.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storyboard
+          retention-days: 5
+          path: projects/${{ inputs.reel }}/out/
