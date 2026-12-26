@@ -11,7 +11,7 @@ from .plan import is_plan
 from .project import ROOT, save
 from .state import build
 
-REPO = os.environ.get("REEL_FOOTAGE_REPO", "CandyButcher27/reel-footage")
+REPO = os.environ.get("REEL_FOOTAGE_REPO", "candybutcher-content/reel-footage")
 CODE = ["editor", "engine", "styles", "tools", "pyproject.toml", "uv.lock"]
 CUT_FILES = {"cut.json", "words.json", "media/preview.mp4", "media/source.json", "media/face.json"}
 
