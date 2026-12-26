@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths: &code
+      - editor/**
+      - engine/**
+      - styles/**
+      - tests/**
+      - tools/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/ci.yml
+  pull_request:
+    paths: *code
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Actions runners are shared with the account's other repositories, so only the newest run per branch is kept.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - run: uv run pytest -q
+      - run: npm ci --no-audit --no-fund
+        working-directory: engine
+      - run: npm run typecheck
+        working-directory: engine
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/ms-playwright
+          key: models-base-1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+      - run: npm ci --no-audit --no-fund
+        working-directory: engine
+      - run: uv run python tools/fetch_fonts.py
+        continue-on-error: true
+      - run: uv run python tests/smoke.py
+      - run: |
+          uv run --group youtube playwright install --with-deps chromium
+          uv run --group youtube python tests/player_check.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          retention-days: 5
+          path: |
+            projects/smoke/out/
+            projects/smoke/build/still/
+            projects/smoke/*.json
