@@ -42,10 +42,10 @@ def footage():
        "-frames:v", "77", "-t", "2.566667", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", P / "raw" / "02-tail.mp4")
 
 
-def board(title):
+def board(title, opening):
     return {"style": "clay", "stopwatch": True, "checklist": ["Problems", "Fix"], "beats": [
-        {"id": "hook", "anchor": "My computer", "layout": "face", "motion": "two words slam in", "sfx": [{"name": "boom"}],
-         "visual": {"type": "slam", "props": {"lines": ["OPENERS ON", "AUTOPILOT"]}, "cues": ["computer", "openers"]}},
+        {"id": "hook", "anchor": " ".join(opening[:2]), "layout": "face", "motion": "two words slam in", "sfx": [{"name": "boom"}],
+         "visual": {"type": "slam", "props": {"lines": ["OPENERS ON", "AUTOPILOT"]}, "cues": [opening[1], opening[2]]}},
         {"id": "three", "anchor": "There were", "layout": "mix", "sfx": [{"name": "whoosh"}], "ticks": 1,
          "visual": {"type": "number", "props": {"value": 3, "label": "big problems"}}},
         {"id": "blocked", "anchor": "The first problem", "layout": "full", "title": title, "missing": "screen recording of the block",
@@ -60,11 +60,13 @@ editor("cut", "smoke", "--model", "base")
 cut = json.loads((P / "cut.json").read_text(encoding="utf-8"))
 assert cut[0]["reason"] == "retake" and all(s["keep"] for s in cut[1:]), "only the abandoned first take should be dropped"
 
-(P / "board.json").write_text(json.dumps(board("NO SCREENSHOTS")), encoding="utf-8")
+# The robot voice is sometimes misheard, so the hook is anchored to the words that were heard.
+opening = [w["w"] for w in json.loads((P / "words.json").read_text(encoding="utf-8")) if w["s"] >= cut[1]["start"] / 30][:3]
+(P / "board.json").write_text(json.dumps(board("NO SCREENSHOTS", opening)), encoding="utf-8")
 assert "PROBLEM" not in editor("board", "smoke")
 editor("stills", "smoke")
 assert "reused 0" in editor("render", "smoke")
-(P / "board.json").write_text(json.dumps(board("BLOCKED")), encoding="utf-8")
+(P / "board.json").write_text(json.dumps(board("BLOCKED", opening)), encoding="utf-8")
 out = editor("render", "smoke")
 assert "rendered blocked; reused 3" in out, "a change to one beat must render only that beat"
 editor("stills", "smoke")
