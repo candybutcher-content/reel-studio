@@ -1,0 +1,33 @@
+name: props
+
+# Sculpting takes minutes of CPU per prop, so it runs here. Download the artifact into engine/public/props/.
+on:
+  push:
+    paths: [tools/props.py]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: props
+  cancel-in-progress: true
+
+jobs:
+  props:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && uv sync -q
+      - run: echo door plug recipe pizza pizzabox robot scroll notes snake | xargs -n1 -P4 uv run --no-sync python tools/props.py 800
+      - uses: actions/upload-artifact@v4
+        with:
+          name: props
+          retention-days: 5
+          path: engine/public/props/
