@@ -1,0 +1,420 @@
+[
+ {
+  "img": "f01",
+  "clock": "23:40",
+  "text": "Eleven forty at night. The biggest ship in the world just scraped an iceberg, and almost nobody on board felt it."
+ },
+ {
+  "img": "f01",
+  "big": {
+   "t": "2 HOURS 40 MINUTES",
+   "s": "TO GET OFF THE TITANIC"
+  },
+  "text": "You have two hours and forty minutes to get off the Titanic."
+ },
+ {
+  "img": "f02",
+  "count": {
+   "n": 2224,
+   "post": " ON BOARD"
+  },
+  "text": "There are about two thousand two hundred people on this ship."
+ },
+ {
+  "img": "f03",
+  "count": {
+   "n": 1178,
+   "post": " LIFEBOAT SEATS"
+  },
+  "text": "The lifeboats hold fewer than twelve hundred. And here's the strange part. Most of those seats will leave empty or half full."
+ },
+ {
+  "img": "f04",
+  "big": {
+   "t": "3 CHOICES",
+   "s": "ONE WRONG ANSWER AND YOU STAY ON THE SHIP"
+  },
+  "text": "Tonight you get three choices. Get one wrong, and you don't leave the ship. And the deadliest one is the one that feels the most sensible."
+ },
+ {
+  "img": "f05",
+  "clock": null,
+  "big": {
+   "t": "TITANIC",
+   "s": "APRIL 1912 · 2 HOURS 40 MINUTES"
+  },
+  "pad": 0.9,
+  "text": "Let's see how long you last."
+ },
+ {
+  "img": "f06",
+  "pin": {
+   "t": "QUEENSTOWN, IRELAND",
+   "s": "11 APRIL 1912"
+  },
+  "chapter": {
+   "n": "I",
+   "t": "FOUR DAYS EARLIER"
+  },
+  "text": "Rewind four days. You're a twenty-three-year-old farmhand from County Cork, climbing aboard at Queenstown with one bag and a ticket that cost most of your savings."
+ },
+ {
+  "img": "f07",
+  "tag": {
+   "t": "THIRD CLASS",
+   "s": "NICER THAN ANY ROOM BACK HOME"
+  },
+  "text": "Third class on the Titanic is nicer than anywhere you've ever slept. White walls, running water, three hot meals a day."
+ },
+ {
+  "img": "f08",
+  "tag": {
+   "t": "YOUR CABIN",
+   "s": "LOW DOWN · NEAR THE FRONT"
+  },
+  "text": "But your cabin is low down, near the front of the ship. Remember that. On this ship, where you sleep decides a lot."
+ },
+ {
+  "img": "f09",
+  "tag": {
+   "t": "CHARLES JOUGHIN",
+   "s": "CHIEF BAKER"
+  },
+  "text": "Up in the galley, the chief baker, Charles Joughin, runs a team of thirteen bakers. Keep an eye on him. His night is going to be even stranger than yours."
+ },
+ {
+  "img": "f10",
+  "count": {
+   "n": 6,
+   "post": " ICE WARNINGS"
+  },
+  "text": "All day on April fourteenth, the radio room takes ice warnings from other ships. About six of them. Not all of them reach the captain."
+ },
+ {
+  "img": "f11",
+  "tag": {
+   "t": "NO MOON · NO WAVES",
+   "s": "AIR AROUND 0°C"
+  },
+  "text": "The night is cold, clear and dead calm. No moon. No waves. That sounds perfect. But it means there's no white water breaking around an iceberg to give it away."
+ },
+ {
+  "img": "f12",
+  "clock": "23:39",
+  "chapter": {
+   "n": "II",
+   "t": "THE ICEBERG"
+  },
+  "tag": {
+   "t": "FREDERICK FLEET",
+   "s": "LOOKOUT · NO BINOCULARS"
+  },
+  "text": "Eleven thirty-nine. Up in the crow's nest, lookout Frederick Fleet sees a dark shape dead ahead. He rings the bell three times and phones the bridge. Iceberg, right ahead."
+ },
+ {
+  "img": "f13",
+  "clock": "23:40",
+  "big": {
+   "t": "ABOUT 37 SECONDS",
+   "s": "FROM WARNING TO IMPACT"
+  },
+  "text": "First Officer William Murdoch orders the wheel hard over and the engines stopped. It takes about thirty-seven seconds. The ship turns. Almost enough."
+ },
+ {
+  "img": "f14",
+  "count": {
+   "n": 5,
+   "post": " COMPARTMENTS OPEN",
+   "s": "IT CAN FLOAT WITH 4"
+  },
+  "text": "The iceberg doesn't hit head on. It scrapes along the right side, below the waterline, and opens the first five watertight compartments. The Titanic can float with four flooded. Not five."
+ },
+ {
+  "img": "f15",
+  "text": "Down in your cabin, you feel a long shudder, like the ship rolled over a pebble. Some people sleep right through it."
+ },
+ {
+  "img": "f16",
+  "text": "But a few minutes later, men from the very front of the ship come down your corridor carrying their luggage. Their cabins have water in them."
+ },
+ {
+  "img": "f17",
+  "clock": "23:55",
+  "choice": {
+   "n": 1,
+   "q": "WATER BELOW. WHAT NOW?",
+   "a": "GO BACK TO BED",
+   "b": "GET UP TO THE DECK"
+  },
+  "text": "So here's your first choice. A steward says there's no danger, go back to bed. Do you listen? Or do you start climbing?"
+ },
+ {
+  "img": "f18",
+  "clock": "00:00",
+  "chapter": {
+   "n": "III",
+   "t": "THE DESIGNER'S MATHS"
+  },
+  "tag": {
+   "t": "THOMAS ANDREWS",
+   "s": "THE MAN WHO DESIGNED THE SHIP"
+  },
+  "text": "Midnight. Thomas Andrews, the man who designed the Titanic, walks the damage with Captain Smith. Then he does the maths. The ship will sink. He gives it an hour, maybe an hour and a half."
+ },
+ {
+  "img": "f19",
+  "clock": "00:15",
+  "count": {
+   "n": 58,
+   "post": " MILES AWAY",
+   "s": "CARPATHIA · ABOUT 4 HOURS OUT"
+  },
+  "text": "Twelve fifteen. The radio operators start sending distress calls. The nearest ship to answer is the Carpathia, fifty-eight miles away. Even racing through the ice, she needs about four hours."
+ },
+ {
+  "img": "f20",
+  "pin": {
+   "t": "SS CALIFORNIAN",
+   "s": "MUCH CLOSER · RADIO OFF"
+  },
+  "text": "And there's a ship much closer. The Californian has stopped for the night in the ice, close enough to see the Titanic's lights. Her radio operator went to bed at eleven thirty."
+ },
+ {
+  "img": "f21",
+  "tag": {
+   "t": "THIRD CLASS",
+   "s": "STAIRS, CORRIDORS, GATES"
+  },
+  "text": "Meanwhile, third class is a maze. Stairs, corridors, and gates built to keep you away from the first-class passengers. Some stewards lead people up. Some tell them to wait. If you went back to bed, the ship is now tilting toward you, and the stairs are filling up."
+ },
+ {
+  "img": "f22",
+  "clock": "00:30",
+  "text": "Up on the boat deck, it's strangely calm. The band is playing. People in evening clothes stand around in life jackets, annoyed at being woken up for what looks like a drill."
+ },
+ {
+  "img": "f23",
+  "clock": "00:45",
+  "chapter": {
+   "n": "IV",
+   "t": "THE FIRST BOAT"
+  },
+  "tag": {
+   "t": "LIFEBOAT 7",
+   "s": "65 SEATS · FEWER THAN 30 ABOARD"
+  },
+  "text": "Twelve forty-five. The first lifeboat goes down. Lifeboat seven has room for sixty-five people. It leaves with fewer than thirty."
+ },
+ {
+  "img": "f24",
+  "count": {
+   "n": 8,
+   "post": " DISTRESS ROCKETS"
+  },
+  "text": "The officers start firing white distress rockets into the sky. Eight of them. On the Californian, the crew on watch see the rockets and tell their captain. Nobody wakes the radio operator."
+ },
+ {
+  "img": "f25",
+  "choice": {
+   "n": 2,
+   "q": "A HALF-EMPTY BOAT. GET IN?",
+   "a": "STAY ON THE SHIP",
+   "b": "GET IN THE BOAT"
+  },
+  "text": "Your second choice. A half-empty boat is about to drop into black water, sixty feet down. Behind you is the biggest ship in the world. Warm, bright, and supposedly unsinkable."
+ },
+ {
+  "img": "f25",
+  "text": "Most people chose the ship. That's why so many of the early boats left half empty."
+ },
+ {
+  "img": "f26",
+  "clock": "01:15",
+  "chapter": {
+   "n": "V",
+   "t": "THE TILT"
+  },
+  "text": "One fifteen. Now the tilt is impossible to miss. Water is creeping up over the bow. Suddenly, nobody thinks this is a drill."
+ },
+ {
+  "img": "f27",
+  "tag": {
+   "t": "CHARLES JOUGHIN",
+   "s": "STILL BAKING"
+  },
+  "text": "Remember the baker? Charles Joughin sends his men up with four loaves of bread for every lifeboat. Then he goes back to his cabin and has a drink."
+ },
+ {
+  "img": "f28",
+  "tag": {
+   "t": "WOMEN AND CHILDREN FIRST",
+   "s": "LEFT: ONLY · RIGHT: FIRST"
+  },
+  "text": "The order is women and children first. But two officers read it differently. On the left side, Second Officer Lightoller lets in women and children only. On the right side, Murdoch lets men in when no women are waiting."
+ },
+ {
+  "img": "f29",
+  "clock": "01:30",
+  "choice": {
+   "n": 3,
+   "q": "WHICH SIDE OF THE SHIP?",
+   "a": "LEFT · PORT",
+   "b": "RIGHT · STARBOARD"
+  },
+  "text": "Your third choice. You're a man in third class, and you've finally reached the boats. Left side, or right side?"
+ },
+ {
+  "img": "f30",
+  "clock": "02:05",
+  "chapter": {
+   "n": "VI",
+   "t": "THE LAST BOAT"
+  },
+  "count": {
+   "n": 1500,
+   "post": "+ STILL ON BOARD"
+  },
+  "text": "Five past two. The last lifeboat is lowered. About fifteen hundred people are still on the ship."
+ },
+ {
+  "img": "f31",
+  "tag": {
+   "t": "THE BAND",
+   "s": "8 MUSICIANS · NONE SURVIVED"
+  },
+  "text": "The band keeps playing. None of the eight musicians survive."
+ },
+ {
+  "img": "f32",
+  "text": "Joughin, the baker, spends these minutes throwing deck chairs overboard, so people in the water have something to hold. Then he climbs to the very back of the ship, steps over the railing, and holds on as the stern rises into the air."
+ },
+ {
+  "img": "f33",
+  "clock": "02:17",
+  "text": "Two seventeen. The lights flicker, and go out. With a roar, the ship breaks in two."
+ },
+ {
+  "img": "f34",
+  "clock": "02:20",
+  "pad": 1.2,
+  "text": "Two twenty. The stern slides straight down. The Titanic is gone."
+ },
+ {
+  "img": "f35",
+  "clock": null,
+  "chapter": {
+   "n": "VII",
+   "t": "THE WATER"
+  },
+  "big": {
+   "t": "-2°C",
+   "s": "SALTWATER, BELOW FREEZING"
+  },
+  "text": "The water is minus two degrees. Salt water stays liquid below freezing. Most people who went in alive lasted somewhere around fifteen to thirty minutes."
+ },
+ {
+  "img": "f36",
+  "tag": {
+   "t": "LIFEBOAT 14",
+   "s": "THE ONE BOAT THAT WENT BACK"
+  },
+  "text": "There were hundreds of empty seats in the lifeboats. Only one boat went back properly to look. By the time it got there, it pulled out just four people. One of them died before morning."
+ },
+ {
+  "img": "f37",
+  "tag": {
+   "t": "CHARLES JOUGHIN",
+   "s": "ABOUT 2 HOURS IN THE WATER"
+  },
+  "text": "And the baker? Joughin rode the stern down like a lift, stepped off into the sea, and said he barely got his hair wet. He paddled around for about two hours, then clung to an overturned boat until sunrise. He said the cold hardly bothered him. He gave the credit to the whisky."
+ },
+ {
+  "img": "f38",
+  "pin": {
+   "t": "RMS CARPATHIA",
+   "s": "ARRIVES ABOUT 4:10 AM"
+  },
+  "count": {
+   "n": 712,
+   "pre": "ABOUT ",
+   "post": " SURVIVORS"
+  },
+  "text": "Around ten past four, the Carpathia arrives and starts pulling people out of the lifeboats. About seven hundred people survived. More than fifteen hundred didn't."
+ },
+ {
+  "img": "f39",
+  "chapter": {
+   "n": "VIII",
+   "t": "HOW LONG DID YOU LAST?"
+  },
+  "verdict": {
+   "on": 0,
+   "rows": [
+    [
+     "1 · BACK TO BED",
+     "ABOUT 1 IN 4 THIRD CLASS SURVIVED"
+    ],
+    [
+     "2 · FIRST BOAT",
+     "YOU LIVED"
+    ],
+    [
+     "3 · LEFT OR RIGHT",
+     "LEFT: TURNED AWAY · RIGHT: A CHANCE"
+    ]
+   ]
+  },
+  "text": "So, how long did you last? If you went back to bed, the odds were brutal. About one in four third-class passengers survived. In first class, it was more than six in ten."
+ },
+ {
+  "img": "f39",
+  "verdict": {
+   "on": 1,
+   "rows": [
+    [
+     "1 · BACK TO BED",
+     "ABOUT 1 IN 4 THIRD CLASS SURVIVED"
+    ],
+    [
+     "2 · FIRST BOAT",
+     "YOU LIVED"
+    ],
+    [
+     "3 · LEFT OR RIGHT",
+     "LEFT: TURNED AWAY · RIGHT: A CHANCE"
+    ]
+   ]
+  },
+  "text": "If you got into that first half-empty boat, you lived. The people who did weren't braver than anyone else. They were just willing to feel silly getting into a lifeboat in the middle of a calm night."
+ },
+ {
+  "img": "f39",
+  "verdict": {
+   "on": 2,
+   "rows": [
+    [
+     "1 · BACK TO BED",
+     "ABOUT 1 IN 4 THIRD CLASS SURVIVED"
+    ],
+    [
+     "2 · FIRST BOAT",
+     "YOU LIVED"
+    ],
+    [
+     "3 · LEFT OR RIGHT",
+     "LEFT: TURNED AWAY · RIGHT: A CHANCE"
+    ]
+   ]
+  },
+  "text": "And if you were a man on the left side of the ship, an officer probably turned you away. On the right side, you had a real chance."
+ },
+ {
+  "img": "f40",
+  "big": {
+   "t": "WHICH CHOICE WOULD YOU HAVE GOT WRONG?",
+   "s": "NEXT · CHERNOBYL"
+  },
+  "pad": 1.5,
+  "text": "So, which choice would you have got wrong? Tell me in the comments. Next time, you live next door to Chernobyl, and nobody will tell you why the sky is glowing."
+ }
+]
