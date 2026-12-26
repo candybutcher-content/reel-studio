@@ -73,10 +73,12 @@ This can start while the user reviews the cut. `board <name>` writes a plain fir
 - `id`: stable. Never rename one that has been reviewed; notes point to it.
 - `anchor`: the beat's opening words, exactly as spoken. The beat starts there and runs until the next one, so trims move it along.
 - `layout`: `face`, `mix` (graphic above, face in a box) or `full` (graphic only). Rotate them, and change something at least every 3 s.
-- `zoom`: face framing, 1.0 to 1.4.
+- `zoom`: face framing, 1.0 to 1.4. Once `stills` has found the face, shots are placed so the chin stays above the captions, and a shot is tightened if it has to be.
 - `cues`: words spoken in this beat. Each one times the next element of the visual.
 - `ticks`: how many checklist items are done once this beat ends.
 - `field`: background colour set of a graphic beat, for styles that have them. `poster` has `paper`, `accent` and `ink`. Change it from one graphic to the next.
+- `person`: for face beats. `behind` puts the graphic behind the user's head, `cutout` swaps the room for the `field` colour, `silhouette` also turns the user black. Use `slam` with one or two short lines. Keep it to a few beats per reel, the hook first: each one needs cutouts, which are slow. The live preview has no cutouts and shows the graphic in front; check these beats in the cloud stills.
+- `track`: a short label. Corner marks then follow the user's face.
 - `captions`: false hides the captions of a beat. Use it with `poster` and `cheat`, which already show the words.
 - `motion`: what will move, in plain words, for the reviewer.
 - `missing`: footage the user still has to record. Always flag it instead of faking a real screen.
