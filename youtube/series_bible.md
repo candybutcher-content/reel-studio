@@ -15,6 +15,7 @@ Assets: `brand/logo.png` (800x800 profile picture), `brand/banner.png` (2560x144
 - Length: whatever the story needs, around 8-10 minutes. Don't pad (user, 2026-11-11).
 
 ## Script rules
+- Read `shared/lessons.md` first: measured results from all video work.
 - From `reels/reel_rules.md` and the repo notes in `shared/repos/`: but/therefore links instead of "and then"; short lines between long ones; real numbers only, hedged with "about" or "historians think" where sources disagree; no "in this video"; no hype words (insane, unbelievable, game-changer).
 - Every claim gets a source in `youtube/episodes/<nn>/upload.md`.
 - Pace: Edge TTS `en-US-AndrewNeural` at rate -4% reads about 158 wpm, so 1,400 words is about 9 minutes.

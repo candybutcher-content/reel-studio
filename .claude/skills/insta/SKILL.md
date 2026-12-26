@@ -23,6 +23,7 @@ Run every step in order and skip none. Each step's output feeds the next one.
 4. `reels/scorecard.md`: what reels 1 and 2 got wrong. Do not repeat it.
 5. The research notes of the 1-2 studied reels closest in format to this one, from `reels/research/<id>.md`. Pick them from the source tags in the rulebook: a list reel, a build/challenge reel or an explainer.
 6. The most recent `reels/*/script.md` or `storyboard.md`. Use it as the output format, and note which hook family it used.
+7. `shared/lessons.md`: measured results from all video work. Use what fits this reel; "Seen" lines are direction, not proof.
 
 ## Step 2: Diagnose the raw script
 
