@@ -11,9 +11,10 @@ const Footage: FC<BeatProps> = ({ clips, media, proxy, layout, zoom, style }) =>
   // Jump cuts inside a beat are hidden by alternating tight and wide framing.
   const scale = layout === "face" ? zoom + (at % 2) * 0.14 : 1.1;
   const settle = 1 + 0.05 * interpolate(f - (clips[at]?.from ?? 0), [0, 7], [1, 0], clamp);
+  // Face shots zoom from the chin, so a tighter shot does not push the mouth under the captions.
   const drift = 1 + 0.03 * interpolate(f, [0, 120], [0, 1], clamp);
   const video = (
-    <AbsoluteFill style={{ transform: `scale(${scale * settle * drift})`, transformOrigin: "540px 900px" }}>
+    <AbsoluteFill style={{ transform: `scale(${scale * settle * drift})`, transformOrigin: layout === "face" ? "540px 1300px" : "540px 900px" }}>
       {clips.map((c) => (
         <Sequence key={c.from} from={c.from} durationInFrames={c.frames} layout="none">
           <OffthreadVideo muted src={media + (proxy ?? "media/source.mp4")} trimBefore={c.src} style={{ width: 1080, height: 1920 }} />
