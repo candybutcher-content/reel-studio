@@ -74,19 +74,19 @@ const Captions: FC<BeatProps> = ({ words, layout, style }) => {
 
 const shadow = "0 3px 14px rgba(0,0,0,.75), 0 1px 3px rgba(0,0,0,.9)";
 
-const Hud: FC<BeatProps> = ({ checklist, clock, frames, style }) => {
+const Hud: FC<BeatProps> = ({ checklist, clock, frames, layout, style }) => {
   const f = useCurrentFrame();
   const t = ((clock ?? 0) + f) / FPS;
   const now = checklist ? mix(checklist.before, checklist.after, interpolate(f, [frames - 12, frames - 4], [0, 1], clamp)) : 0;
   const active = checklist ? Math.min(checklist.before, checklist.items.length - 1) : 0;
   return (
-    <div style={{ position: "absolute", left: 60, right: 60, top: 236, display: "flex", alignItems: "flex-start", gap: 40, textShadow: shadow }}>
+    <div style={{ position: "absolute", left: 60, right: 60, top: 236, display: "flex", alignItems: "flex-start", gap: 40, textShadow: layout === "face" ? shadow : undefined }}>
       <div style={{ flex: 1 }}>
         {checklist ? (
           <>
             <div style={{ display: "flex", gap: 8 }}>
               {checklist.items.map((item, i) => (
-                <div key={item} style={{ flex: 1, height: 14, borderRadius: 4, overflow: "hidden", background: "rgba(251,239,227,.32)" }}>
+                <div key={item} style={{ flex: 1, height: 14, borderRadius: 4, overflow: "hidden", background: `color-mix(in srgb, ${style.colors.paper} 30%, transparent)` }}>
                   <div style={{ height: "100%", width: `${100 * Math.min(1, Math.max(0, now - i))}%`, background: style.colors.accent }} />
                 </div>
               ))}
@@ -106,17 +106,19 @@ const Hud: FC<BeatProps> = ({ checklist, clock, frames, style }) => {
   );
 };
 
-export const Beat: FC<BeatProps> = (p) => {
+export const Beat: FC<BeatProps> = (given) => {
+  const field = given.layout === "face" ? undefined : given.style.fields?.[given.field ?? "paper"];
+  const p = field ? { ...given, style: { ...given.style, colors: { ...given.style.colors, ...field } } } : given;
   const f = useCurrentFrame();
   const { colors } = p.style;
   const Visual = p.visual ? visuals[p.visual.type] : null;
-  const area = p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 810 } : { top: 370, height: 1060 };
+  const area = p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 810 } : { top: 370, height: p.captions ? 1060 : 1160 };
   const head = p.title ? 170 : 0;
   // On a face shot graphics stay in the strip above the head, so they are drawn at half size.
   const scale = p.layout === "face" ? 0.5 : 1;
   return (
     <AbsoluteFill style={{ background: colors.ink, overflow: "hidden" }}>
-      {p.layout === "face" ? null : <AbsoluteFill style={{ backgroundImage: `url(${staticFile("grain.png")})`, opacity: 0.6 }} />}
+      {p.layout === "face" || field ? null : <AbsoluteFill style={{ backgroundImage: `url(${staticFile("grain.png")})`, opacity: 0.6 }} />}
       {p.layout === "full" ? null : <Footage {...p} />}
       <Voice {...p} />
       {p.title ? (
@@ -126,11 +128,11 @@ export const Beat: FC<BeatProps> = (p) => {
       ) : null}
       {Visual && p.visual ? (
         <div style={{ position: "absolute", left: 60, right: 60, top: area.top + head, height: (area.height - head) / scale, display: "grid", placeItems: "center", transform: `scale(${scale})`, transformOrigin: "50% 0" }}>
-          <Visual props={p.visual.props ?? {}} cues={p.visual.cues} f={f} frames={p.frames} style={p.style} media={p.media} />
+          <Visual props={p.visual.props ?? {}} cues={p.visual.cues} f={f} frames={p.frames} style={p.style} media={p.media} words={p.words} />
         </div>
       ) : null}
       <Hud {...p} />
-      <Captions {...p} />
+      {p.captions ? <Captions {...p} /> : null}
       {p.sfx.map((s, i) => (
         <Sequence key={i} from={Math.min(s.at, p.frames - 1)} layout="none">
           <Audio src={staticFile(`sfx/${s.name}.wav`)} volume={s.volume} />

@@ -137,6 +137,14 @@ def jobs(project, board, beats, problems):
                     problems.append(f"{beat['id']}: missing footage {src}")
                     continue
                 extra.append(file_hash(asset))
+            for name in [(visual.get("props") or {}).get("prop"), *(r.get("prop") for r in (visual.get("props") or {}).get("rows", []))]:
+                art = ENGINE / "public" / "props" / f"{name}.webp"
+                if name and (not re.fullmatch(r"[\w-]+", name) or not art.exists()):
+                    problems.append(f"{beat['id']}: no prop called {name}")
+                elif name:
+                    extra.append(file_hash(art))
+        if beat.get("field") and beat["field"] not in style.get("fields", {}):
+            problems.append(f"{beat['id']}: this style has no field called {beat['field']}")
         for s in beat["sfx"]:
             wav = ENGINE / "public" / "sfx" / f"{s['name']}.wav"
             if not re.fullmatch(r"[\w-]+", s["name"]) or not wav.exists():
@@ -146,6 +154,7 @@ def jobs(project, board, beats, problems):
         else:
             props = {
                 "frames": beat["frames"], "clips": beat["clips"], "words": beat["words"], "layout": beat["layout"],
+                "field": beat.get("field"), "captions": beat.get("captions", True),
                 "zoom": beat.get("zoom", 1.0), "title": beat.get("title", ""), "visual": visual, "sfx": beat["sfx"],
                 "checklist": checklist, "clock": beat["from"] if board.get("stopwatch") else None, "style": style,
             }

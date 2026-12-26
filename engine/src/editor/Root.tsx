@@ -15,9 +15,9 @@ Promise.all(
 ).finally(() => continueRender(handle));
 
 const empty: BeatProps = {
-  media: "", frames: 30, clips: [], words: [], layout: "face", zoom: 1, title: "", visual: null, sfx: [], checklist: null, clock: null,
+  media: "", frames: 30, clips: [], words: [], layout: "face", zoom: 1, title: "", field: null, captions: true, visual: null, sfx: [], checklist: null, clock: null,
   style: {
-    colors: { ink: "#17100B", paper: "#FBEFE3", accent: "#D97757", accentLight: "#F2A98A", alert: "#FF3B30" },
+    colors: { ink: "#17100B", paper: "#FBEFE3", accent: "#D97757", accentLight: "#F2A98A", alert: "#FF3B30", card: "#2A1D16" },
     fonts: { display: "Tanker", body: "Satoshi" },
     captions: { size: 66, words: 3, y: { face: 1290, mix: 1215, full: 1480 } },
     motion: { damping: 15, stiffness: 220 },

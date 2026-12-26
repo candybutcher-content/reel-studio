@@ -1,0 +1,11 @@
+{
+  "colors": { "ink": "#15110D", "paper": "#F3E8D2", "accent": "#E5381F", "accentLight": "#F08A6E", "alert": "#FF4A33", "card": "#2B241D" },
+  "fields": {
+    "paper": { "ink": "#EBDDC1", "paper": "#15110D", "accent": "#E5381F", "accentLight": "#B32A15", "card": "#DCCBA8" },
+    "accent": { "ink": "#E5381F", "paper": "#FFF4DF", "accent": "#15110D", "accentLight": "#15110D", "card": "#C52C16" },
+    "ink": { "ink": "#15110D", "paper": "#F3E8D2", "accent": "#E5381F", "accentLight": "#F08A6E", "card": "#2B241D" }
+  },
+  "fonts": { "display": "Tanker, Impact, sans-serif", "body": "Satoshi, 'Segoe UI', sans-serif" },
+  "captions": { "size": 66, "words": 3, "y": { "face": 1440, "mix": 1215, "full": 1480 } },
+  "motion": { "damping": 17, "stiffness": 200 }
+}

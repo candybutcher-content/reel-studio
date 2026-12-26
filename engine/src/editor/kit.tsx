@@ -6,7 +6,9 @@ export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as 
 
 export type Layout = "face" | "mix" | "full";
 export type Style = {
-  colors: { ink: string; paper: string; accent: string; accentLight: string; alert: string };
+  colors: { ink: string; paper: string; accent: string; accentLight: string; alert: string; card: string };
+  // Colour sets for graphic beats. A beat picks one by name, and it replaces the colours above.
+  fields?: Record<string, Partial<Style["colors"]>>;
   fonts: { display: string; body: string };
   captions: { size: number; words: number; y: Record<Layout, number> };
   motion: { damping: number; stiffness: number };
@@ -23,13 +25,15 @@ export type BeatProps = {
   layout: Layout;
   zoom: number;
   title: string;
+  field: string | null;
+  captions: boolean;
   visual: { type: string; props?: Record<string, unknown>; cues: number[] } | null;
   sfx: { name: string; at: number; volume: number }[];
   checklist: { items: string[]; before: number; after: number } | null;
   clock: number | null;
   style: Style;
 };
-export type VisualProps<P> = { props: P; cues: number[]; f: number; frames: number; style: Style; media: string };
+export type VisualProps<P> = { props: P; cues: number[]; f: number; frames: number; style: Style; media: string; words: Word[] };
 
 export const pop = (f: number, at: number, style: Style) =>
   spring({ frame: f - at, fps: FPS, config: { ...style.motion, mass: 0.6 } });
