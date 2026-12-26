@@ -4,12 +4,11 @@ from difflib import SequenceMatcher
 import numpy as np
 
 from .project import FPS, norm
+from .takes import FILLERS, retakes
 
 GAP = 0.35
 PRE, POST = 0.06, 0.10
 REACH = 0.25
-FILLERS = {"um", "uh", "uhm", "hmm", "mm", "er", "erm", "ah"}
-LOOKAHEAD, WINDOW = 6, 25.0
 
 
 def phrases(words):
@@ -21,16 +20,6 @@ def phrases(words):
             out.append([])
         out[-1].append(w)
     return out
-
-
-def is_retake(first, later):
-    a, b = [norm(w["w"]) for w in first], [norm(w["w"]) for w in later]
-    n = min(len(a), len(b))
-    if n < 3 or len(a) > len(b) + 3:
-        return False
-    if n == 3:
-        return a[:3] == b[:3]
-    return a[:2] == b[:2] and SequenceMatcher(None, a[:n], b[:n], autojunk=False).ratio() >= 0.8
 
 
 def loud_frames(samples, rate):
@@ -84,7 +73,7 @@ def reach(loud, t, step, limit):
     return t + step * moved / 100
 
 
-def autocut(words, samples, rate, frames):
+def autocut(words, samples, rate, frames, script=None):
     loud = loud_frames(samples, rate)
     groups = phrases(words)
     segs = []
@@ -92,8 +81,6 @@ def autocut(words, samples, rate, frames):
         reason = ""
         if all(norm(w["w"]) in FILLERS for w in g):
             reason = "filler"
-        elif any(is_retake(g, later) and later[0]["s"] - g[0]["s"] < WINDOW for later in groups[i + 1 : i + 1 + LOOKAHEAD]):
-            reason = "retake"
         lo = groups[i - 1][-1]["e"] if i else 0.0
         hi = groups[i + 1][0]["s"] if i + 1 < len(groups) else frames / FPS
         start = max(lo, reach(loud, g[0]["s"], -1, lo) - PRE)
@@ -102,6 +89,8 @@ def autocut(words, samples, rate, frames):
         b = min(frames, max(a + 1, round(end * FPS)))
         if b > a:
             segs.append({"id": f"s{a:05d}", "start": a, "end": b, "keep": not reason, "reason": reason})
+    for i, best in retakes(groups[:len(segs)], samples, rate, script).items():
+        segs[i].update(keep=False, reason="retake", better=segs[best]["id"])
     for a, b in unheard(words, samples, rate):
         a = max([round(a * FPS), *(s["end"] for s in segs if s["start"] < a * FPS)])
         b = min([round(b * FPS), frames, *(s["start"] for s in segs if s["start"] >= a)])
