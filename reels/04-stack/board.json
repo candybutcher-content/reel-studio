@@ -79,6 +79,13 @@
    "missing": "the real bill total, if it is not 1,250"
   },
   {
+   "id": "the-ask",
+   "anchor": "and I want Claude",
+   "layout": "face",
+   "zoom": 1.18,
+   "motion": "lean in, count the emails on your fingers"
+  },
+  {
    "id": "api",
    "anchor": "Gmail has an API",
    "layout": "full",
@@ -91,7 +98,6 @@
    },
    "field": "paper",
    "captions": false,
-   "ticks": 1,
    "sfx": [
     {
      "name": "whoosh"
@@ -104,7 +110,8 @@
    "anchor": "But every app's",
    "layout": "face",
    "zoom": 1.22,
-   "motion": "lean in"
+   "motion": "lean in",
+   "ticks": 1
   },
   {
    "id": "mcp",
@@ -119,7 +126,6 @@
    },
    "field": "ink",
    "captions": false,
-   "ticks": 2,
    "sfx": [
     {
      "name": "pop",
@@ -154,7 +160,8 @@
     }
    ],
    "motion": "both lines tick",
-   "missing": "screen recording: Claude settings, Gmail connector switched on"
+   "missing": "screen recording: Claude settings, Gmail connector switched on",
+   "ticks": 2
   },
   {
    "id": "still-lost",
@@ -176,7 +183,6 @@
    },
    "field": "paper",
    "captions": false,
-   "ticks": 3,
    "sfx": [
     {
      "name": "whoosh"
@@ -221,7 +227,8 @@
     }
    ],
    "motion": "each rule ticks as you say it",
-   "missing": "screen recording: the real SKILL.md"
+   "missing": "screen recording: the real SKILL.md",
+   "ticks": 3
   },
   {
    "id": "plugin",
@@ -231,7 +238,10 @@
     "type": "poster",
     "props": {
      "prop": "pizzabox",
-     "strong": "the box"
+     "strong": [
+      "the box",
+      "one install"
+     ]
     }
    },
    "field": "accent",
@@ -257,7 +267,6 @@
    },
    "field": "ink",
    "captions": false,
-   "ticks": 5,
    "sfx": [
     {
      "name": "rise"
@@ -301,7 +310,8 @@
     }
    ],
    "motion": "three ticks, one per verb",
-   "missing": "screen recording: one real run in Claude Code"
+   "missing": "screen recording: one real run in Claude Code",
+   "ticks": 5
   },
   {
    "id": "cheat-sheet",
@@ -358,7 +368,7 @@
     "type": "follow",
     "props": {
      "before": "Comment",
-     "after": "STACK"
+     "after": "Comment STACK"
     },
     "cues": [
      "STACK"

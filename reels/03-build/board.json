@@ -1,8 +1,8 @@
 {
  "style": "poster",
  "checklist": [
-  "1 GIANT PROMPT",
-  "4 TINY PROMPTS",
+  "GIANT PROMPT",
+  "TINY PROMPTS",
   "THE SCORE"
  ],
  "beats": [
@@ -29,7 +29,7 @@
      "quietly"
     ]
    },
-   "field": "ink",
+   "field": "accent",
    "sfx": [
     {
      "name": "thud"
@@ -55,7 +55,7 @@
      "twice"
     ]
    },
-   "zoom": 1.15,
+   "zoom": 1.0,
    "sfx": [
     {
      "name": "whoosh"
@@ -172,7 +172,7 @@
      ]
     }
    },
-   "field": "ink",
+   "field": "paper",
    "motion": "clean gameplay",
    "missing": "screen recording: round 1 game"
   },
@@ -191,7 +191,7 @@
      "sparks"
     ]
    },
-   "zoom": 1.25,
+   "zoom": 1.0,
    "sfx": [
     {
      "name": "glitch",
@@ -217,7 +217,7 @@
      "through"
     ]
    },
-   "field": "ink",
+   "field": "accent",
    "ticks": 1,
    "sfx": [
     {
@@ -286,7 +286,7 @@
      ]
     }
    },
-   "field": "ink",
+   "field": "accent",
    "sfx": [
     {
      "name": "click"
@@ -310,17 +310,17 @@
      ]
     },
     "cues": [
-     "eats"
+     "when"
     ]
    },
-   "field": "ink",
+   "field": "paper",
    "sfx": [
     {
      "name": "click"
     },
     {
      "name": "pop",
-     "on": "eats"
+     "on": "when"
     }
    ],
    "motion": "sparks on the bite",
@@ -342,10 +342,10 @@
      ]
     },
     "cues": [
-     "die"
+     "when"
     ]
    },
-   "field": "ink",
+   "field": "paper",
    "ticks": 2,
    "sfx": [
     {
@@ -353,7 +353,7 @@
     },
     {
      "name": "boom",
-     "on": "die"
+     "on": "when"
     }
    ],
    "motion": "speeds up, hits the wall, the board shakes",
@@ -368,16 +368,16 @@
     "props": {
      "left": {
       "title": "1 GIANT",
+      "score": "4/5",
       "lines": [
-       "4 of 5 wishes",
-       "1 bug"
+       "plus 1 bug"
       ]
      },
      "right": {
       "title": "4 TINY",
+      "score": "5/5",
       "lines": [
-       "5 of 5 wishes",
-       "0 bugs"
+       "no bugs"
       ]
      },
      "winner": "right"
@@ -388,7 +388,6 @@
      "five out"
     ]
    },
-   "title": "THE SCORE",
    "field": "paper",
    "ticks": 3,
    "sfx": [
@@ -406,7 +405,7 @@
    "id": "bigger",
    "anchor": "And the bigger",
    "layout": "face",
-   "zoom": 1.12,
+   "zoom": 1.2,
    "motion": "slower, to the lens"
   },
   {
@@ -437,7 +436,7 @@
     "type": "follow",
     "props": {
      "before": "Comment",
-     "after": "SNAKE"
+     "after": "Comment SNAKE"
     },
     "cues": [
      "SNAKE"
