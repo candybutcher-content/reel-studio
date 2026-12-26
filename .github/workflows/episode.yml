@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: "Folder under episodes/, e.g. 01-titanic"
+        description: "Folder under youtube/episodes/, e.g. 01-titanic"
         required: true
       mode:
         type: choice
@@ -40,7 +40,7 @@ jobs:
       - run: uv run --only-group youtube python ../tools/episode_tts.py "$EP"
       - run: |
           mkdir -p public/frames
-          cp "../episodes/$EP/frames/"*.jpg public/frames/
+          cp "../youtube/episodes/$EP/frames/"*.jpg public/frames/
           python3 - > out/chapters.txt <<'PY'
           import json, string
           t = 0

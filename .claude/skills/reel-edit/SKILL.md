@@ -51,7 +51,7 @@ Then start `play <name> --no-open` in the background and give the user the addre
 
 ## 3. Storyboard (checkpoint)
 
-This can start while the user reviews the cut. `board <name>` writes a plain first `board.json` with one beat per sentence. Replace its beats with a real plan, following `docs/reel_rules.md` (sections 4 to 6 and 11), then run `board <name>` again and fix every `PROBLEM` line. `stills <name>` renders one still per beat for the player's Storyboard tab.
+This can start while the user reviews the cut. `board <name>` writes a plain first `board.json` with one beat per sentence. Replace its beats with a real plan, following `reels/reel_rules.md` (sections 4 to 6 and 11), then run `board <name>` again and fix every `PROBLEM` line. `stills <name>` renders one still per beat for the player's Storyboard tab.
 
 ```json
 {

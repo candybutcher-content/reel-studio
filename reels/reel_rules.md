@@ -2,7 +2,7 @@
 
 The rules every reel follows, for scripts, filming, editing, captions, covers and posting. Built 2026-11-04 from 16 Instagram posts (11 reels watched frame by frame with transcripts, 5 carousels read slide by slide) and 10 GitHub repos over 250 stars, each read in full.
 
-Sources live in `research/`: per-reel notes in `research/reels/<id>.md`, carousel notes in `research/reels/carousels.md`, per-repo notes in `research/repos/<name>.md`. Every hook template is in `research/hooks_library.md`.
+Sources: per-reel notes in `reels/research/<id>.md`, carousel notes in `reels/research/carousels.md`, per-repo notes in `shared/repos/<name>.md`. Every hook template is in `shared/hooks_library.md`.
 
 Evidence tags: **[strong]** means several independent sources agree, or there is a measured result. **[some]** means one good source. **[folklore]** means unsourced numbers that everyone repeats; follow the rule but don't trust the number. Channel decisions (DEC-n in the table in section 11) win over this file when they conflict.
 
@@ -46,7 +46,7 @@ Reuse the core hook in three places: first spoken line, first on-screen text, fi
 Frame the hook around the viewer's task or problem, with Claude as the vehicle. "Your Claude forgets everything? Type /clear" beats "Claude feature X" or "I tried Claude". Reels about "AI in general" or "me" flopped on a Claude account (claude-content-skills: "7 Claude tricks that feel illegal to know" got 335 views). [strong]
 
 ### 1.5 Hook families to rotate
-Never use the same family twice in a row. Log which family each reel used, next to its likes (see section 9). Full templates are in `research/hooks_library.md`.
+Never use the same family twice in a row. Log which family each reel used, next to its likes (see section 9). Full templates are in `shared/hooks_library.md`.
 
 | Family | Template | santa.claude example |
 |---|---|---|
@@ -107,7 +107,7 @@ Default teaching arc for a 30-50 s reel (video-autopilot-kit 40 s arc + `De1_SdZ
 
 ### 2.2 Re-hooks (every 4-15 s)
 Put a one-line re-hook between value beats, roughly at 4, 9 and 15 s on a 30 s reel, or every 15-20 s on longer ones. [strong: claude-content-skills, carousel `DepZQzHD9YV`, `De1_SdZt527`, video-autopilot-kit]
-Lines that work for us (full list of 30 in `research/hooks_library.md`):
+Lines that work for us (full list of 30 in `shared/hooks_library.md`):
 - "But that's not the weird part."
 - "This is the step most people skip."
 - "Prompt 3 is where it broke."

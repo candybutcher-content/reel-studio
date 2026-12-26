@@ -19,5 +19,5 @@ engine/public/frames/
 engine/public/audio/
 engine/public/voice.wav
 models/
-episodes/*/video.mp4
-episodes/*/thumbnail.jpg
+youtube/episodes/*/video.mp4
+youtube/episodes/*/thumbnail.jpg

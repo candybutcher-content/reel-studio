@@ -1,4 +1,4 @@
-# Reels 1 and 2 scored against docs/reel_rules.md (2026-11-04)
+# Reels 1 and 2 scored against reels/reel_rules.md (2026-11-04)
 
 Method: both finals transcribed with word timestamps (faster-whisper small) and read as frame sheets (first 3 s at 6 fps, then 1 fps). Each category is scored 0-10 against its rulebook section, then weighted. Sound is judged from the code (`Reel.tsx`, `Reel2.tsx` both use `engine/public/sfx/`), not by listening.
 
