@@ -1,0 +1,191 @@
+import json
+import sys
+import threading
+import urllib.error
+import urllib.request
+
+import numpy as np
+import pytest
+
+from editor.board import digest, draft, progress, resolve
+from editor.cut import autocut, check_cut, timeline
+from editor.render import supervise
+from editor.server import make_server
+
+
+def words(text, start=0.0, each=0.3, gap=0.05):
+    out = []
+    for w in text.split():
+        out.append({"w": w, "s": round(start, 3), "e": round(start + each - gap, 3)})
+        start += each
+    return out
+
+
+def quiet(seconds):
+    return np.zeros(int(seconds * 16000), np.float32), 16000
+
+
+def cut(ws, seconds=30):
+    return autocut(ws, *quiet(seconds), seconds * 30)
+
+
+def test_autocut_drops_silence_and_earlier_takes_but_keeps_them_restorable():
+    ws = words("so I built a bot that", 1) + words("so I built a bot that writes openers.", 5) + words("um", 9) + words("It works.", 11)
+    segs = cut(ws)
+    assert [(s["keep"], s["reason"]) for s in segs] == [(False, "retake"), (True, ""), (False, "filler"), (True, "")]
+    assert segs[0]["end"] < segs[1]["start"]
+    check_cut(segs, 900)
+
+
+def test_autocut_keeps_lines_that_only_start_alike():
+    ws = words("Claude reads your files.", 1) + words("Claude writes the code.", 4) + words("now it can see", 7) + words("now it can tap buttons for you", 10)
+    assert all(s["keep"] for s in cut(ws))
+    assert all(s["keep"] for s in cut(words("one two", 1) + words("one two three", 3)))
+
+
+@pytest.mark.parametrize("bad", [
+    [{"id": "a", "start": 5, "end": 5, "keep": True}],
+    [{"id": "a", "start": 0, "end": 9, "keep": True}, {"id": "b", "start": 8, "end": 20, "keep": True}],
+    [{"id": "a", "start": 0, "end": 9, "keep": True}, {"id": "a", "start": 9, "end": 20, "keep": True}],
+    [{"id": "a", "start": 0, "end": 101, "keep": True}],
+    [{"id": "a", "start": 0.5, "end": 9, "keep": True}],
+])
+def test_check_cut_rejects_broken_edits(bad):
+    with pytest.raises(ValueError):
+        check_cut(bad, 100)
+
+
+def seg(i, a, b, keep=True):
+    return {"id": i, "start": a, "end": b, "keep": keep, "reason": ""}
+
+
+def test_timeline_maps_words_onto_the_cut():
+    ws = words("one two", 1) + words("gone", 3) + words("three", 5)
+    tl = timeline([seg("a", 30, 50), seg("b", 90, 100, False), seg("c", 150, 160)], ws)
+    assert tl["frames"] == 30
+    assert [w["w"] for w in tl["words"]] == ["one", "two", "three"]
+    assert tl["words"][2]["s"] == round(20 / 30, 3)
+
+
+def test_script_fixes_misheard_words_but_not_adlibs():
+    ws = words("I asked cloud to write the whole opener for me today")
+    segs = [seg("a", 0, 120)]
+    script = "I asked Claude to write the whole opener for me today".split()
+    assert timeline(segs, ws, script)["words"][2] == {"w": "Claude", "s": 0.6, "e": 0.85}
+    other = timeline(segs, ws, "something else entirely was planned here".split())
+    assert other["words"][2]["w"] == "cloud" and other["warning"]
+
+
+def sample():
+    ws = words("The bot can see. But can it tap the screen? Now it writes the opener.", 0, 0.5)
+    tl = timeline([seg("a", 0, 60), seg("b", 60, 240)], ws)
+    board = {"beats": [
+        {"id": "see", "anchor": "The bot", "layout": "face", "ticks": 1},
+        {"id": "tap", "anchor": "But can", "layout": "mix", "visual": {"type": "slam", "props": {}, "cues": ["screen"]}},
+        {"id": "write", "anchor": "Now it writes", "layout": "face", "sfx": [{"name": "pop", "on": "opener"}], "ticks": 2},
+    ], "checklist": ["See", "Write"]}
+    return ws, tl, board
+
+
+def test_beats_cover_every_frame_once():
+    _, tl, board = sample()
+    beats, problems = resolve(board, tl)
+    assert not problems
+    assert [b["from"] for b in beats] == [0, 60, 150]
+    assert sum(b["frames"] for b in beats) == tl["frames"]
+    for b in beats:
+        assert sum(c["frames"] for c in b["clips"]) == b["frames"]
+    assert beats[1]["visual"]["cues"] == [75]
+    assert [(p["before"], p["after"]) for p in progress(board, beats)] == [(0, 1), (1, 1), (1, 2)]
+
+
+def test_trim_moves_beats_and_changes_only_the_touched_one():
+    ws, tl, board = sample()
+    before, _ = resolve(board, tl)
+    trimmed = timeline([seg("a", 0, 55), seg("b", 60, 240)], ws)
+    after, problems = resolve(board, trimmed)
+    assert not problems
+    keys = lambda beats: [digest({k: b[k] for k in ("frames", "clips", "words")}) for b in beats]
+    same = [a == b for a, b in zip(keys(before), keys(after))]
+    assert same == [False, True, True]
+
+
+def test_lost_anchor_and_cue_are_reported():
+    ws, _, board = sample()
+    beats, problems = resolve(board, timeline([seg("a", 0, 60)], ws))
+    assert len(beats) == 1 and len(problems) == 2
+    board["beats"][1]["visual"]["cues"] = ["banana"]
+    _, tl, _ = sample()
+    assert "banana" in resolve(board, tl)[1][0]
+
+
+def test_draft_resolves_even_with_repeated_openings():
+    ws = words("Now it works for me. Now it works for you. Now it works for me again.", 0, 0.5)
+    tl = timeline([seg("a", 0, 300)], ws)
+    beats, problems = resolve(draft(tl), tl)
+    assert not problems and sum(b["frames"] for b in beats) == 300
+
+
+@pytest.fixture
+def server(tmp_path):
+    project = tmp_path / "demo"
+    (project / "media").mkdir(parents=True)
+    ws, tl, board = sample()
+    for name, data in [("words.json", ws), ("cut.json", [seg("a", 0, 60), seg("b", 60, 240)]), ("media/source.json", {"frames": 240, "peaks": []})]:
+        (project / name).write_text(json.dumps(data))
+    (project / "media" / "x.bin").write_bytes(bytes(range(100)))
+    (tmp_path / "secret.txt").write_text("secret")
+    srv = make_server(project)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield project, f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def call(url, data=None, **headers):
+    body = None if data is None else json.dumps(data).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, body, headers), timeout=10) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def test_server_saves_valid_cuts_and_refuses_bad_ones(server):
+    project, url = server
+    js = {"Content-Type": "application/json"}
+    assert call(url + "/api/state")[0] == 200
+    assert call(url + "/api/cut", [seg("a", 0, 50)], **js)[0] == 200
+    assert json.loads((project / "cut.json").read_text())[0]["end"] == 50
+    assert call(url + "/api/cut", [seg("a", 0, 5000)], **js)[0] == 400
+    assert call(url + "/api/cut", {"no": 1}, **js)[0] == 400
+    assert json.loads((project / "cut.json").read_text())[0]["end"] == 50
+
+
+def test_server_ranges_and_guards(server):
+    _, url = server
+    js = {"Content-Type": "application/json"}
+    assert call(url + "/media/media/x.bin", Range="bytes=10-19") == (206, bytes(range(10, 20)))
+    assert call(url + "/media/media/x.bin", Range="bytes=-5") == (206, bytes(range(95, 100)))
+    assert call(url + "/media/media/x.bin", Range="bytes=500-")[0] == 416
+    assert call(url + "/media/..%2Fsecret.txt")[0] == 404
+    assert call(url + "/api/state", Host="evil.example")[0] == 403
+    assert call(url + "/api/cut", [], Origin="https://evil.example", **js)[0] == 403
+    assert call(url + "/api/cut", [], **{"Content-Type": "text/plain"})[0] == 403
+
+
+def test_render_resumes_after_a_crash_and_a_hang(tmp_path):
+    script = tmp_path / "fake.py"
+    script.write_text(
+        "import sys, time\nfrom pathlib import Path\n"
+        "todo = [p for p in map(Path, 'abc') if not p.exists()]\n"
+        "todo[0].touch()\n"
+        "if len(todo) == 3: sys.exit(1)\n"
+        "if len(todo) == 2: time.sleep(60)\n"
+    )
+    supervise([sys.executable, str(script)], tmp_path, lambda: sum(not (tmp_path / n).exists() for n in "abc"), silence=2)
+
+
+def test_render_gives_up_when_nothing_moves(tmp_path):
+    with pytest.raises(SystemExit, match="2 times in a row"):
+        supervise([sys.executable, "-c", "raise SystemExit(1)"], tmp_path, lambda: 1, tries=2)
