@@ -16,7 +16,7 @@ Assets: `brand/logo.png` (800x800 profile picture), `brand/banner.png` (2560x144
 
 ## Script rules
 - From `reels/reel_rules.md` and the repo notes in `research/repos/`: but/therefore links instead of "and then"; short lines between long ones; real numbers only, hedged with "about" or "historians think" where sources disagree; no "in this video"; no hype words (insane, unbelievable, game-changer).
-- Every claim gets a source in `episodes/<nn>/upload.md`.
+- Every claim gets a source in `youtube/episodes/<nn>/upload.md`.
 - Pace: Edge TTS `en-US-AndrewNeural` at rate -4% reads about 158 wpm, so 1,400 words is about 9 minutes.
 
 ## Look
@@ -27,11 +27,11 @@ Assets: `brand/logo.png` (800x800 profile picture), `brand/banner.png` (2560x144
 - English only (2026-11-12).
 
 ## Layout
-- `episodes/<nn>-<slug>/`: `script.json` (beats), `frames/` (stills), `upload.md` (title, description, tags, pinned comment), and after a render `video.mp4` and `thumbnail.jpg` (not in git).
+- `youtube/episodes/<nn>-<slug>/`: `script.json` (beats), `frames/` (stills), `upload.md` (title, description, tags, pinned comment), and after a render `video.mp4` and `thumbnail.jpg` (not in git).
 - `engine/src/youtube/`: the Remotion composition `Frames`. `tools/episode_tts.py`: the Edge TTS voice.
 
 ## Pipeline
-1. Write `episodes/<nn>-<slug>/script.json`: beats of `{img, text, clock?, big?, count?, tag?, pin?, chapter?, choice?, verdict?, pad?}`.
+1. Write `youtube/episodes/<nn>-<slug>/script.json`: beats of `{img, text, clock?, big?, count?, tag?, pin?, chapter?, choice?, verdict?, pad?}`.
 2. Generate the stills (one per `img`, plus `thumb`) and save them as 1920x1080 JPGs in `frames/`.
 3. Run the `episode` workflow on GitHub Actions with `episode` and `mode`. It voices the script and renders `video.mp4`, `thumbnail.jpg` and `chapters.txt`.
 4. Download the artifact into the episode folder and paste the chapters into `upload.md`.

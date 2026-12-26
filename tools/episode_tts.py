@@ -42,7 +42,7 @@ def timings(tokens, starts, length):
 
 
 async def main(episode):
-    script = json.loads((ROOT / "episodes" / episode / "script.json").read_text(encoding="utf-8"))
+    script = json.loads((ROOT / "youtube" / "episodes" / episode / "script.json").read_text(encoding="utf-8"))
     audio_dir = ROOT / "engine" / "public" / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     beats = []
