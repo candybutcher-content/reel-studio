@@ -13,7 +13,7 @@ from .state import build
 
 REPO = os.environ.get("REEL_FOOTAGE_REPO", "CandyButcher27/reel-footage")
 CODE = ["editor", "engine", "styles", "tools", "pyproject.toml", "uv.lock"]
-CUT_FILES = {"cut.json", "words.json", "media/preview.mp4", "media/source.json"}
+CUT_FILES = {"cut.json", "words.json", "media/preview.mp4", "media/source.json", "media/face.json"}
 
 
 def run(*cmd):
@@ -24,7 +24,7 @@ def run(*cmd):
 
 
 def pack(project, step):
-    files = [] if step == "cut" else [project / n for n in ("cut.json", "words.json", "board.json", "script.txt")]
+    files = [] if step == "cut" else [project / n for n in ("cut.json", "words.json", "board.json", "script.txt", "media/face.json")]
     files += [p for p in (project / "broll").rglob("*") if step != "cut"]
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as z:
@@ -78,7 +78,7 @@ def unpack(project, data, step, force):
         names = z.namelist()
         if step == "cut" and (project / "cut.json").exists() and not force and not is_plan(project):
             raise SystemExit("cut.json already exists and may hold your trims; pass --force to replace it")
-        allowed = {"cut": lambda n: n in CUT_FILES, "stills": lambda n: n.startswith("build/still/"), "render": lambda n: n == "out/final.mp4"}[step]
+        allowed = {"cut": lambda n: n in CUT_FILES, "stills": lambda n: n.startswith("build/still/") or n == "media/face.json", "render": lambda n: n == "out/final.mp4"}[step]
         root = project.resolve()
         for n in names:
             if not allowed(n) or not (root / n).resolve().is_relative_to(root):

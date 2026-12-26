@@ -29,6 +29,13 @@ export type BeatProps = {
   captions: boolean;
   visual: { type: string; props?: Record<string, unknown>; cues: number[] } | null;
   sfx: { name: string; at: number; volume: number }[];
+  // Where the footage sits: the point "from" of the frame lands on "to". "head" is the top of the hair on screen.
+  aim: { from: [number, number]; to: [number, number]; scale: number; head: number } | null;
+  track: string | null;
+  // Face boxes in footage pixels, one for every third frame of the beat.
+  faces: [number, number, number, number][];
+  person: "behind" | "silhouette" | "cutout" | null;
+  cutout: boolean;
   checklist: { items: string[]; before: number; after: number } | null;
   clock: number | null;
   style: Style;

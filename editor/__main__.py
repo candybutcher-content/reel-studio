@@ -5,6 +5,7 @@ from .board import draft
 from .cloud import fetch, send
 from .cut import autocut, tighten
 from .media import ingest, read_wav, transcribe
+from .person import track
 from .plan import is_plan, make_plan
 from .project import FPS, load, open_project, save
 from .render import join, run_engine
@@ -37,6 +38,7 @@ def cmd_cut(project, args):
         raise SystemExit("cut.json already exists and may hold your trims; pass --force to start over")
     need(project, "raw")
     frames = ingest(project)
+    track(project)
     words = transcribe(project, args.model, args.prompt)
     if not words:
         raise SystemExit("no speech found in the footage")
@@ -66,6 +68,7 @@ def cmd_board(project, args):
 
 def cmd_stills(project, args):
     need(project, "cut.json", "board.json")
+    track(project)
     _, _, jobs, problems = build(project)
     report(problems)
     made, _ = run_engine(project, jobs, "still")
@@ -74,6 +77,7 @@ def cmd_stills(project, args):
 
 def cmd_render(project, args):
     need(project, "cut.json", "board.json")
+    track(project)
     _, _, jobs, problems = build(project)
     report(problems)
     if problems and not args.force:

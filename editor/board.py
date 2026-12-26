@@ -3,9 +3,11 @@ import json
 import re
 
 from .media import file_hash
+from .person import framing
 from .project import ENGINE, FPS, ROOT, load, norm
 
 LAYOUTS = {"face", "mix", "full"}
+PERSON = {"behind", "silhouette", "cutout"}
 MIN_BEAT, MAX_BEAT = 1.8, 4.5
 
 
@@ -51,6 +53,8 @@ def resolve(board, tl):
             continue
         if b["layout"] != "face" and not b.get("visual"):
             problems.append(f"{b['id']}: layout {b['layout']} needs a visual")
+        if b.get("person") and (b["person"] not in PERSON or b["layout"] != "face"):
+            problems.append(f"{b['id']}: person must be one of {', '.join(sorted(PERSON))}, on a face beat")
         i = find(words, b.get("anchor") or "", cursor)
         if i is None:
             problems.append(f"{b['id']}: opening words \"{b.get('anchor', '')}\" are not in the cut after the previous beat")
@@ -148,7 +152,11 @@ def jobs(project, board, beats, problems):
         problems.append(f"no style file {style_file.name} in styles/")
         return []
     style = styled(style, board.get("look") or {})
-    source = load(project / "media" / "source.json")["id"]
+    footage = load(project / "media" / "source.json")
+    source, planned = footage["id"], footage.get("plan", False)
+    faces = load(project / "media" / "face.json") or {}
+    boxes = faces.get("boxes") if faces.get("id") == source else None
+    matte = (ROOT / "editor" / "person.py").read_text(encoding="utf-8")
     shared = b"".join(p.read_bytes() for p in sorted((ENGINE / "src" / "editor").glob("*.ts*")))
     out = []
     for beat, checklist in zip(beats, progress(board, beats)):
@@ -181,11 +189,16 @@ def jobs(project, board, beats, problems):
                 break
             extra.append(file_hash(wav))
         else:
+            aim, face = framing(beat, boxes, style["captions"]["y"]["face"]) if beat["layout"] != "full" else (None, [])
+            person = beat.get("person")
+            if person:
+                extra.append(matte)
             props = {
                 "frames": beat["frames"], "clips": beat["clips"], "words": beat["words"], "layout": beat["layout"],
                 "field": beat.get("field"), "captions": beat.get("captions", True),
                 "zoom": beat.get("zoom", 1.0), "title": beat.get("title", ""), "visual": visual, "sfx": beat["sfx"],
-                "checklist": checklist, "clock": beat["from"] if board.get("stopwatch") else None, "style": style,
+                "aim": aim, "track": beat.get("track"), "faces": face if beat.get("track") else [],
+                "person": person, "cutout": bool(person) and not planned, "checklist": checklist, "clock": beat["from"] if board.get("stopwatch") else None, "style": style,
             }
             out.append({"id": beat["id"], "key": digest(source, shared, props, extra), "frames": beat["frames"], "props": props})
     return out

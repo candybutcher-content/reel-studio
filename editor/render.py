@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .board import digest
 from .media import ffmpeg, probe
+from .person import cut_out
 from .project import ENGINE, FPS, save
 from .server import make_server
 
@@ -65,6 +66,7 @@ def run_engine(project, jobs, kind):
     folder.mkdir(parents=True, exist_ok=True)
     todo = [j for j in jobs if not (folder / f"{j['id']}-{j['key']}.{ext}").exists()]
     if todo:
+        cut_out(project, todo, kind)
         server = make_server(project)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
