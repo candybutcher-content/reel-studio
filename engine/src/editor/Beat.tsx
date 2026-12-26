@@ -67,7 +67,7 @@ const Person: FC<BeatProps> = (p) => {
   const n = clip.src + Math.min(f - clip.from, clip.frames - 1);
   return (
     <Shot {...p}>
-      <Img src={`${p.media}build/person/${String(n).padStart(5, "0")}.webp`} style={{ position: "absolute", width: 1080, height: 1920, filter: p.person === "silhouette" ? "brightness(0)" : undefined }} />
+      <Img src={`${p.media}build/person/${p.cutout}/${String(n).padStart(5, "0")}.webp`} style={{ position: "absolute", width: 1080, height: 1920, filter: p.person === "silhouette" ? "brightness(0)" : undefined }} />
     </Shot>
   );
 };
@@ -149,7 +149,7 @@ const Hud: FC<BeatProps> = ({ checklist, clock, frames, layout, style }) => {
 };
 
 // The live preview has no cutouts, so it keeps the room and draws the graphic in front.
-const solid = (p: BeatProps) => p.cutout && !p.proxy;
+const solid = (p: BeatProps) => !!p.cutout && !p.proxy;
 const hidesRoom = (p: BeatProps) => solid(p) && p.person !== "behind";
 
 export const Beat: FC<BeatProps> = (given) => {

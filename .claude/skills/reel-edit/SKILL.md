@@ -77,7 +77,7 @@ This can start while the user reviews the cut. `board <name>` writes a plain fir
 - `cues`: words spoken in this beat. Each one times the next element of the visual.
 - `ticks`: how many checklist items are done once this beat ends.
 - `field`: background colour set of a graphic beat, for styles that have them. `poster` has `paper`, `accent` and `ink`. Change it from one graphic to the next.
-- `person`: for face beats. `behind` puts the graphic behind the user's head, `cutout` swaps the room for the `field` colour, `silhouette` also turns the user black. Use `slam` with one or two short lines. Keep it to a few beats per reel, the hook first: each one needs cutouts, which are slow. The live preview has no cutouts and shows the graphic in front; check these beats in the cloud stills.
+- `person`: for face beats. `behind` puts the graphic behind the user's head, `cutout` swaps the room for the `field` colour, `silhouette` also turns the user black. Use `slam` with one short line: a second line ends up hidden by the hair. Keep it to a few beats per reel, the hook first: each one needs cutouts, which are slow. The live preview has no cutouts and shows the graphic in front; check these beats in the cloud stills.
 - `track`: a short label. Corner marks then follow the user's face.
 - `captions`: false hides the captions of a beat. Use it with `poster` and `cheat`, which already show the words.
 - `motion`: what will move, in plain words, for the reviewer.

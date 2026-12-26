@@ -198,7 +198,7 @@ def jobs(project, board, beats, problems):
                 "field": beat.get("field"), "captions": beat.get("captions", True),
                 "zoom": beat.get("zoom", 1.0), "title": beat.get("title", ""), "visual": visual, "sfx": beat["sfx"],
                 "aim": aim, "track": beat.get("track"), "faces": face if beat.get("track") else [],
-                "person": person, "cutout": bool(person) and not planned, "checklist": checklist, "clock": beat["from"] if board.get("stopwatch") else None, "style": style,
+                "person": person, "cutout": digest(source, matte) if person and not planned else None, "checklist": checklist, "clock": beat["from"] if board.get("stopwatch") else None, "style": style,
             }
             out.append({"id": beat["id"], "key": digest(source, shared, props, extra), "frames": beat["frames"], "props": props})
     return out

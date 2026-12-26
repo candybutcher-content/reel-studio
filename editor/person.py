@@ -98,8 +98,11 @@ def smooth_edges(guide, p, r, eps):
 
 
 def cut_out(project, jobs, kind):
-    """Writes build/person/<frame>.webp, the person without the room, for the beats that need it."""
-    folder = project / "build" / "person"
+    """Writes build/person/<version>/<frame>.webp, the person without the room, for the beats that need it."""
+    version = next((j["props"]["cutout"] for j in jobs if j["props"]["cutout"]), None)
+    if not version:
+        return
+    folder = project / "build" / "person" / version
     folder.mkdir(parents=True, exist_ok=True)
     runs = []
     for j in jobs:
@@ -143,7 +146,8 @@ def cut_out(project, jobs, kind):
                 p[top:] = 1 - room
                 grey = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255
                 p = np.clip((smooth_edges(grey, p, 6, 1e-3) - 0.42) / 0.3, 0, 1)
-                before = p if before is None else 0.88 * p + 0.12 * before
+                # Blending with the last frame calms the edges, but on a fast hand it would leave a ghost.
+                before = p if before is None else np.where(np.abs(p - before) > 0.35, p, 0.88 * p + 0.12 * before)
                 alpha = (cv2.resize(before, (W, H), interpolation=cv2.INTER_CUBIC).clip(0, 1) * 255).astype(np.uint8)
                 count, label, stats, _ = cv2.connectedComponentsWithStats((alpha > 60).astype(np.uint8))
                 for i in range(1, count):

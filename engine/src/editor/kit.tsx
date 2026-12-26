@@ -35,7 +35,8 @@ export type BeatProps = {
   // Face boxes in footage pixels, one for every third frame of the beat.
   faces: [number, number, number, number][];
   person: "behind" | "silhouette" | "cutout" | null;
-  cutout: boolean;
+  // Folder with the cut out frames.
+  cutout: string | null;
   checklist: { items: string[]; before: number; after: number } | null;
   clock: number | null;
   style: Style;
