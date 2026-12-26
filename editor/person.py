@@ -96,7 +96,9 @@ def framing(beat, boxes, caption):
         scale = min(scale, max((H - 600) / (H - hair) / 1.03, (H - caption + 45) / max(1, H - chin)))
     scale = float(np.clip(scale, 1, 1.5))
     side = np.clip((540 - x * scale) / (1 - scale), 0, W) if scale > 1.001 else 540
-    return {"from": [round(side), H], "to": [round(side), H], "scale": round(scale, 3), "head": round(H - (H - hair) * scale * 1.015)}, faces
+    # Beat.tsx zooms every second clip in by 0.14. Words behind the head are placed for that tighter shot, or the hair would hide them.
+    tight = scale + (0.14 if len(beat["clips"]) > 1 else 0)
+    return {"from": [round(side), H], "to": [round(side), H], "scale": round(scale, 3), "head": round(H - (H - hair) * tight * 1.015)}, faces
 
 
 def smooth_edges(guide, p, r, eps):

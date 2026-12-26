@@ -313,6 +313,14 @@ def test_framing_keeps_the_chin_clear_and_the_frame_full(face, layout):
     assert len(faces) == 20 and faces[0] == face[:4]
 
 
+def test_words_behind_the_head_clear_the_tighter_shot_after_a_jump_cut():
+    clip = {"from": 0, "src": 30, "frames": 30}
+    one = {"layout": "face", "clips": [clip]}
+    two = {"layout": "face", "clips": [clip, {"from": 30, "src": 90, "frames": 30}]}
+    boxes = [[300, 950, 460, 460, 750]] * 40
+    assert framing(two, boxes, 1440)[0]["head"] < framing(one, boxes, 1440)[0]["head"] - 100
+
+
 def test_faces_missed_by_the_detector_are_filled():
     assert fill([None, None]) == []
     assert fill([None, [10, 10, 10, 10], None, [30, 30, 30, 30]])[2] == [20, 20, 20, 20]
