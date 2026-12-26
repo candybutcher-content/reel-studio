@@ -27,6 +27,16 @@ Assets: `brand/logo.png` (800x800 profile picture), `brand/banner.png` (2560x144
 - Thumbnail: a generated still with "you" scared on the left, the countdown huge in gold on the right, 1-2 words on a red bar.
 - English only (2026-11-12).
 
+## Packaging (title, thumbnail, upload text)
+Adapted from `shared/repos/youtube-agent-skill.md`. The limits come from that repo and are not measured by us.
+- Title and thumbnail are one unit: same promise, different words. If the title gives the time, the thumbnail shows the danger or the choice instead.
+- Write ten titles and keep two. Under 60 characters, with the subject inside the first 40. A number, name or date beats an adjective.
+- At most three words of text on the thumbnail. One bright colour on a muted background. Check it at phone size.
+- Write the three searches the episode should win. Their words belong in the title or the first two lines of the description.
+- Chapters: the first is 0:00, at least three, each at least 10 seconds.
+- Before picking an episode, run `uv run --only-group youtube python tools/outliers.py 3 30 @channel1 @channel2`: videos with at least 3 times their channel's median, out of its last 30.
+- Shorts from an episode: 20-55 seconds that open on a complete thought, contain a turn and end on a line. Write a new first line for each.
+
 ## Layout
 - `youtube/episodes/<nn>-<slug>/`: `script.json` (beats), `frames/` (stills), `upload.md` (title, description, tags, pinned comment), and after a render `video.mp4` and `thumbnail.jpg` (not in git).
 - `engine/src/youtube/`: the Remotion composition `Frames`. `tools/episode_tts.py`: the Edge TTS voice.
