@@ -63,6 +63,12 @@ with sync_playwright() as p:
     page.evaluate("seek(S.jobs[2].from + 70)")
     expect(live.get_by_text("BLOCKED", exact=True)).to_be_visible()
     expect(page.locator(".beat.now h3")).to_have_text("blocked")
+    page.evaluate("seek(S.jobs[2].from)")
+    page.wait_for_timeout(300)
+    gap = page.evaluate("document.querySelectorAll('#rows .block')[2].getBoundingClientRect().left - $('rowhead').getBoundingClientRect().left")
+    assert abs(gap) < 4, f"the playhead is {gap} px away from the beat it stands on"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "a long timeline pushes the page sideways"
+    page.evaluate("seek(S.jobs[2].from + 70)")
     page.wait_for_timeout(1500)
     page.screenshot(path=P / "out" / "player-board.png")
 
