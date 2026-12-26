@@ -1,0 +1,22 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+
+# footage, transcripts and renders stay on this machine
+projects/
+
+engine/.bundle/
+engine/out/
+engine/public/fonts/
+engine/public/person/
+engine/public/reel5/
+engine/public/music/
+engine/public/frames/
+engine/public/audio/
+engine/public/voice.wav
+models/
+episodes/*/video.mp4
+episodes/*/thumbnail.jpg
