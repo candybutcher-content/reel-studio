@@ -29,7 +29,8 @@ def model(name):
 
 def track(project):
     out, source = project / "media" / "face.json", load(project / "media" / "source.json")
-    if source.get("plan") or (load(out) or {}).get("id") == source["id"]:
+    old = load(out) or {}
+    if source.get("plan") or old.get("id") == source["id"] and all(len(b) == 5 for b in old["boxes"]):
         return
     if not importlib.util.find_spec("mediapipe"):
         return print("face tracking skipped: it needs `uv run --group matte`")
@@ -41,12 +42,21 @@ def track(project):
                              "-fps_mode", "vfr", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     found = []
     options = vision.FaceDetectorOptions(base_options=BaseOptions(model_asset_path=model("face")), running_mode=vision.RunningMode.VIDEO)
-    with vision.FaceDetector.create_from_options(options) as detector:
+    cutter = vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=model("person")), output_confidence_masks=True)
+    with vision.FaceDetector.create_from_options(options) as detector, vision.ImageSegmenter.create_from_options(cutter) as segmenter:
         while len(data := read.stdout.read(w * h * 3)) == w * h * 3:
             image = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.frombuffer(data, np.uint8).reshape(h, w, 3).copy())
             boxes = [d.bounding_box for d in detector.detect_for_video(image, len(found) * STEP * 1000 // FPS).detections]
             b = max(boxes, key=lambda b: b.width * b.height, default=None)
-            found.append([b.origin_x * W / w, b.origin_y * H / h, b.width * W / w, b.height * H / h] if b else None)
+            if not b:
+                found.append(None)
+                continue
+            # Top of the hair: the first row above the face where the person is clearly wider than a stray pixel.
+            room = segmenter.segment(image).confidence_masks[0].numpy_view().squeeze()
+            above = room[: max(1, b.origin_y + b.height // 2), max(0, b.origin_x) : b.origin_x + b.width]
+            rows = np.flatnonzero((above < 0.5).sum(1) > b.width * 0.15)
+            hair = rows[0] if len(rows) else b.origin_y
+            found.append([b.origin_x * W / w, b.origin_y * H / h, b.width * W / w, b.height * H / h, hair * H / h])
     if read.wait():
         raise SystemExit("could not read the footage for face tracking")
     save(out, {"id": source["id"], "boxes": fill(found)})
@@ -58,7 +68,7 @@ def fill(found):
     if not at:
         return []
     known = np.array([found[i] for i in at], float)
-    full = np.stack([np.interp(range(len(found)), at, known[:, k]) for k in range(4)], 1)
+    full = np.stack([np.interp(range(len(found)), at, known[:, k]) for k in range(known.shape[1])], 1)
     pad = np.pad(full, ((1, 1), (0, 0)), "edge")
     return np.round(pad[:-2] / 4 + pad[1:-1] / 2 + pad[2:] / 4).astype(int).tolist()
 
@@ -72,7 +82,8 @@ def framing(beat, boxes, caption):
         return None, []
     a = np.array(faces, float)
     x, chin, tall = np.median(a[:, 0] + a[:, 2] / 2), np.percentile(a[:, 1] + a[:, 3], 90), np.median(a[:, 3])
-    hair = np.percentile(a[:, 1] - 0.85 * a[:, 3], 10)
+    hair = np.median(a[:, 4])
+    faces = [f[:4] for f in faces]
     if beat["layout"] == "mix":
         # The face box shows x 200-880, y 640-1180 of a frame placed behind it.
         s, y = float(np.clip(330 / tall, 0.65, 1.4)), np.median(a[:, 1] + a[:, 3] * 0.35)
@@ -85,7 +96,7 @@ def framing(beat, boxes, caption):
         scale = min(scale, max((H - 600) / (H - hair) / 1.03, (H - caption + 45) / max(1, H - chin)))
     scale = float(np.clip(scale, 1, 1.5))
     side = np.clip((540 - x * scale) / (1 - scale), 0, W) if scale > 1.001 else 540
-    return {"from": [round(side), H], "to": [round(side), H], "scale": round(scale, 3), "head": round(H - (H - hair) * scale * 1.03)}, faces
+    return {"from": [round(side), H], "to": [round(side), H], "scale": round(scale, 3), "head": round(H - (H - hair) * scale * 1.015)}, faces
 
 
 def smooth_edges(guide, p, r, eps):
@@ -124,7 +135,7 @@ def cut_out(project, jobs, kind):
     from mediapipe.tasks.python import BaseOptions, vision
     from PIL import Image
 
-    boxes = (load(project / "media" / "face.json") or {}).get("boxes") or [[0, 600, 0, 400]]
+    boxes = (load(project / "media" / "face.json") or {}).get("boxes") or [[0, 0, 0, 0, 160]]
     options = vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=model("person")), output_confidence_masks=True)
     with vision.ImageSegmenter.create_from_options(options) as segmenter:
         for start, end in runs:
@@ -132,7 +143,7 @@ def cut_out(project, jobs, kind):
                                      "-frames:v", str(end - start), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
             # The model sees only 256 pixels a side, so empty space above the head is left out.
             part = boxes[start // STEP : end // STEP + 1] or boxes[-1:]
-            top = int(max(0, min(y - 1.1 * h for _, y, _, h in part))) // 2
+            top = int(max(0, min(b[4] for b in part) - 160)) // 2
             before = None
             for n in range(start, end):
                 data = read.stdout.read(W * H * 3)

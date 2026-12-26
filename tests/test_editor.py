@@ -299,18 +299,18 @@ def shown(aim, x, y, extra=1.0):
     return [aim["to"][k] + (v - aim["from"][k]) * aim["scale"] * extra for k, v in enumerate((x, y))]
 
 
-@pytest.mark.parametrize("face", [[300, 950, 460, 460], [60, 900, 420, 480], [380, 500, 300, 300], [250, 1000, 600, 560]])
+@pytest.mark.parametrize("face", [[300, 950, 460, 460, 600], [60, 900, 420, 480, 500], [380, 500, 300, 300, 260], [250, 1000, 600, 560, 520]])
 @pytest.mark.parametrize("layout", ["face", "mix"])
 def test_framing_keeps_the_chin_clear_and_the_frame_full(face, layout):
     beat = {"layout": layout, "zoom": 1.0, "clips": [{"from": 0, "src": 30, "frames": 60}]}
     aim, faces = framing(beat, [face] * 40, 1440)
-    x, y, w, h = face
+    x, y, w, h, _ = face
     left, top, right, bottom = (0, 0, 1080, 1920) if layout == "face" else (200, 640, 880, 1180)
     a, b = shown(aim, 0, 0), shown(aim, 1080, 1920)
     assert a[0] <= left + 1 and a[1] <= top + 1 and b[0] >= right - 1 and b[1] >= bottom - 1
     if layout == "face" and y + h < 1550:
         assert shown(aim, x, y + h)[1] <= 1440 - 44
-    assert len(faces) == 20
+    assert len(faces) == 20 and faces[0] == face[:4]
 
 
 def test_faces_missed_by_the_detector_are_filled():

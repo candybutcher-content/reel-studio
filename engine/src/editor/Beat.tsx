@@ -158,9 +158,9 @@ export const Beat: FC<BeatProps> = (given) => {
   const f = useCurrentFrame();
   const { colors } = p.style;
   const Visual = p.visual ? visuals[p.visual.type] : null;
-  // Words behind the head end a little below the top of the hair.
+  // Words behind the head reach a little below the top of the hair.
   const back = p.person ? { top: p.checklist || p.clock !== null ? 350 : 250, height: 0 } : null;
-  if (back) back.height = Math.max(260, (p.aim?.head ?? 640) + 35 - back.top);
+  if (back) back.height = Math.max(260, (p.aim?.head ?? 640) + 85 - back.top);
   const area = back ?? (p.layout === "face" ? { top: 330, height: 250 } : p.layout === "mix" ? { top: 370, height: 810 } : { top: 370, height: p.captions ? 1060 : 1160 });
   const head = p.title ? 170 : 0;
   // On a face shot graphics stay in the strip above the head, so they are drawn at half size.
