@@ -41,6 +41,27 @@ def loud_frames(samples, rate):
     return db > max(np.percentile(db, 12) + 11, -46)
 
 
+def tighten(words, samples, rate):
+    # Whisper stretches a word across the pause next to it, which hides dead air and glues two takes together.
+    loud = loud_frames(samples, rate)
+    out = []
+    for w in words:
+        a, b = int(w["s"] * 100), min(len(loud), int(w["e"] * 100))
+        runs, start = [], None
+        for i in range(a, b + 1):
+            if i < b and not loud[i]:
+                start = i if start is None else start
+            elif start is not None:
+                runs.append((i - start, start, i))
+                start = None
+        length, p, q = max(runs, default=(0, 0, 0))
+        before, after = loud[a:p].sum(), loud[q:b].sum()
+        if length >= 25 and before + after:
+            w = {**w, "e": p / 100} if before >= after else {**w, "s": q / 100}
+        out.append(w)
+    return out
+
+
 def reach(loud, t, step, limit):
     # Whisper ends words early; follow the sound so endings are not clipped.
     i = int(t * 100)

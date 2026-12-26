@@ -2,7 +2,7 @@ import argparse
 import webbrowser
 
 from .board import draft
-from .cut import autocut
+from .cut import autocut, tighten
 from .media import ingest, read_wav, transcribe
 from .project import FPS, load, open_project, save
 from .render import join, run_engine
@@ -30,7 +30,10 @@ def cmd_cut(project, args):
     words = transcribe(project, args.model, args.prompt)
     if not words:
         raise SystemExit("no speech found in the footage")
-    segs = autocut(words, *read_wav(project / "media" / "speech.wav"), frames)
+    speech = read_wav(project / "media" / "speech.wav")
+    words = tighten(words, *speech)
+    save(project / "words.json", words)
+    segs = autocut(words, *speech, frames)
     save(project / "cut.json", segs)
     kept = sum(s["end"] - s["start"] for s in segs if s["keep"])
     print(f"{frames / FPS:.1f} s of footage, {kept / FPS:.1f} s kept")

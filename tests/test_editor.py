@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from editor.board import digest, draft, progress, resolve
-from editor.cut import autocut, check_cut, timeline
+from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline
 from editor.render import supervise
 from editor.server import make_server
 
@@ -53,6 +53,28 @@ def test_autocut_keeps_lines_that_only_start_alike():
 def test_check_cut_rejects_broken_edits(bad):
     with pytest.raises(ValueError):
         check_cut(bad, 100)
+
+
+def speech(*spans, seconds=6):
+    x = np.random.default_rng(1).normal(0, 0.0005, seconds * 16000).astype(np.float32)
+    for a, b in spans:
+        x[int(a * 16000) : int(b * 16000)] += 0.3 * np.sin(np.arange(int(b * 16000) - int(a * 16000)) / 8)
+    return x, 16000
+
+
+def test_words_stretched_over_a_pause_are_pulled_back_to_their_sound():
+    audio = speech((1.0, 1.4), (3.0, 3.5))
+    out = tighten([{"w": "is", "s": 1.0, "e": 2.9}, {"w": "My", "s": 1.5, "e": 3.4}], *audio)
+    assert out[0]["e"] == pytest.approx(1.4, abs=0.03)
+    assert out[1]["s"] == pytest.approx(3.0, abs=0.03)
+
+
+def test_edges_follow_the_sound_both_ways_but_stop_at_neighbours():
+    loud = loud_frames(*speech((1.0, 2.0)))
+    assert reach(loud, 1.15, -1, 0) == pytest.approx(1.0, abs=0.03)
+    assert reach(loud, 1.15, -1, 1.1) == pytest.approx(1.1, abs=0.02)
+    assert reach(loud, 1.85, 1, 6) == pytest.approx(2.0, abs=0.03)
+    assert reach(loud, 1.85, 1, 1.9) == pytest.approx(1.9, abs=0.02)
 
 
 def seg(i, a, b, keep=True):
