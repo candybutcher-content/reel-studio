@@ -1,6 +1,7 @@
 import json
 import mimetypes
 import re
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -43,6 +44,7 @@ def still_url(project, beat, key):
 
 def make_server(project, port=0):
     root = project.resolve()
+    writing = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -134,11 +136,13 @@ def make_server(project, port=0):
                 data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
                 if self.path == "/api/cut":
                     check_cut(data, load(project / "media" / "source.json")["frames"])
-                    save(project / "cut.json", data)
+                    with writing:
+                        save(project / "cut.json", data)
                 elif self.path == "/api/notes":
                     notes = [{"view": str(n["view"]), "t": float(n["t"]), "beat": str(n.get("beat") or ""), "text": str(n["text"]),
                               "done": bool(n.get("done")), "at": n.get("at") or time.strftime("%Y-%m-%d %H:%M")} for n in data]
-                    save(project / "notes.json", notes)
+                    with writing:
+                        save(project / "notes.json", notes)
                 else:
                     return self.reply(404, {"error": "not found"})
             except (ValueError, KeyError, TypeError, AttributeError) as e:

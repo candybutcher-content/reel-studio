@@ -65,7 +65,7 @@ footer { padding:0 22px 16px; }
   body { display:block; height:auto; }
   main { grid-template-columns:1fr; }
   #screen { height:62vh; }
-  #tools { flex-wrap:wrap; }
+  header,#tools { flex-wrap:wrap; }
 }
 </style>
 <header>
@@ -100,7 +100,7 @@ footer { padding:0 22px 16px; }
 <script>
 const $ = (id) => document.getElementById(id);
 const video = $("video");
-let unsaved = null, S, view = "cut", sel = null, scale = 40, undo = [], saving = Promise.resolve();
+let unsaved = null, started = false, S, view = "cut", sel = null, scale = 40, undo = [], saving = Promise.resolve();
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const stamp = (f) => { const t = Math.max(0, f) / S.fps; return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`; };
 const now = () => Math.round(video.currentTime * S.fps);
@@ -118,7 +118,9 @@ async function reload() {
   await saving;
   if (unsaved) return store(unsaved, false);
   try { S = await api("/api/state"); } catch (e) { return status(`Cannot load the project: ${e.message}`, true); }
-  $("name").textContent = document.title = S.name; summary(); draw();
+  $("name").textContent = document.title = S.name; summary();
+  if (started) return draw();
+  started = true; setView("cut"); tick();
 }
 function store(cut, remember = true) {
   if (remember) undo.push(S.cut);
@@ -230,19 +232,23 @@ const onFinal = () => view !== "cut" && S.final;
 function notes() {
   $("list").replaceChildren(...S.notes.map((n, i) => {
     const go = make("button", { textContent: `${n.view === "final" ? "Final" : "Raw"} ${stamp(n.t * S.fps)}${n.beat ? `, ${n.beat}` : ""}`, onclick: () => { setView(n.view === "final" ? "final" : "cut"); const seek = () => { video.currentTime = n.t; }; if (video.readyState) seek(); else video.onloadedmetadata = seek; } });
-    const done = make("button", { textContent: n.done ? "Reopen" : "Done", onclick: () => saveNotes(S.notes.map((x, j) => j === i ? { ...x, done: !x.done } : x)) });
+    const done = make("button", { textContent: n.done ? "Reopen" : "Done", onclick: () => saveNotes((all) => all.map((x, j) => j === i ? { ...x, done: !n.done } : x)) });
     return make("div", { className: `note${n.done ? " done" : ""}` }, make("p", { textContent: n.text }), go, " ", done);
   }));
 }
-async function saveNotes(list) {
+let noting = Promise.resolve();
+const saveNotes = (edit) => (noting = noting.then(() => writeNotes(edit)));
+async function writeNotes(edit) {
   await saving;
   if (unsaved) return status("Your trims are not saved yet, so the note was not added", true);
-  try { S = await api("/api/notes", list); draw(); return true; } catch (e) { status(`Note not saved: ${e.message}`, true); }
+  try { S = await api("/api/notes", edit(S.notes)); draw(); return true; } catch (e) { status(`Note not saved: ${e.message}`, true); }
 }
 $("add").onsubmit = async (e) => {
   e.preventDefault();
   const f = now(), final = onFinal();
-  if (await saveNotes([...S.notes, { view: final ? "final" : "raw", t: +(f / S.fps).toFixed(2), beat: final ? beatAt(f) : "", text: $("text").value }])) $("text").value = "";
+  const note = { view: final ? "final" : "raw", t: +(f / S.fps).toFixed(2), beat: final ? beatAt(f) : "", text: $("text").value };
+  $("text").value = "";
+  if (!await saveNotes((all) => [...all, note])) $("text").value ||= note.text;
 };
 const play = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
 $("play").onclick = play;
@@ -281,6 +287,6 @@ function tick() {
   $("clock").textContent = stamp(f);
   $("head").style.left = `${f / S.fps * scale}px`;
 }
-reload().then(() => { if (S) { setView("cut"); tick(); } });
+reload();
 </script>
 </html>
