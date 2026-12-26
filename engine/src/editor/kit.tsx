@@ -15,6 +15,8 @@ export type Word = { w: string; s: number; e: number };
 export type Clip = { from: number; frames: number; src: number; fadeIn: boolean; fadeOut: boolean };
 export type BeatProps = {
   media: string;
+  // One small file with both picture and voice, used by the live preview.
+  proxy?: string;
   frames: number;
   clips: Clip[];
   words: Word[];

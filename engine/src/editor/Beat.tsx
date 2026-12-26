@@ -1,14 +1,11 @@
 import type { FC } from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { Display, FPS, clamp, fit, mix, pop, type BeatProps, type VisualProps } from "./kit";
-
-declare const require: { context: (dir: string, deep: boolean, match: RegExp) => ((key: string) => { default: FC<VisualProps<never>> }) & { keys: () => string[] } };
-const modules = require.context("../visuals", false, /\.tsx$/);
-const visuals = Object.fromEntries(modules.keys().map((k) => [k.slice(2, -4), modules(k).default as FC<VisualProps<unknown>>]));
+import { Display, FPS, clamp, fit, mix, pop, type BeatProps } from "./kit";
+import { visuals } from "./visuals";
 
 const BOX = { left: 200, top: 1320, width: 680, height: 540 };
 
-const Footage: FC<BeatProps> = ({ clips, media, layout, zoom, style }) => {
+const Footage: FC<BeatProps> = ({ clips, media, proxy, layout, zoom, style }) => {
   const f = useCurrentFrame();
   const at = clips.reduce((n, c, i) => (c.from <= f ? i : n), 0);
   // Jump cuts inside a beat are hidden by alternating tight and wide framing.
@@ -19,7 +16,7 @@ const Footage: FC<BeatProps> = ({ clips, media, layout, zoom, style }) => {
     <AbsoluteFill style={{ transform: `scale(${scale * settle * drift})`, transformOrigin: "540px 900px" }}>
       {clips.map((c) => (
         <Sequence key={c.from} from={c.from} durationInFrames={c.frames} layout="none">
-          <OffthreadVideo muted src={`${media}media/source.mp4`} trimBefore={c.src} style={{ width: 1080, height: 1920 }} />
+          <OffthreadVideo muted src={media + (proxy ?? "media/source.mp4")} trimBefore={c.src} style={{ width: 1080, height: 1920 }} />
         </Sequence>
       ))}
     </AbsoluteFill>
@@ -32,12 +29,12 @@ const Footage: FC<BeatProps> = ({ clips, media, layout, zoom, style }) => {
   );
 };
 
-const Voice: FC<BeatProps> = ({ clips, media }) => (
+const Voice: FC<BeatProps> = ({ clips, media, proxy }) => (
   <>
     {clips.map((c) => (
       <Sequence key={c.from} from={c.from} durationInFrames={c.frames} layout="none">
         <Audio
-          src={`${media}media/voice.wav`}
+          src={media + (proxy ?? "media/voice.wav")}
           trimBefore={c.src}
           volume={(f) => (c.fadeIn && f === 0 ? 0.4 : c.fadeOut && f >= c.frames - 1 ? 0.4 : 1)}
         />

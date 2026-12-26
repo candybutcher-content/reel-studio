@@ -1,13 +1,8 @@
 import type { FC } from "react";
 import { Composition, continueRender, delayRender, getStaticFiles } from "remotion";
 import { Beat } from "./Beat";
+import { FONTS } from "./fonts";
 import { FPS, type BeatProps } from "./kit";
-
-const FONTS = [
-  ["Tanker", "fonts/Tanker-Regular.woff2", "400"],
-  ["Satoshi", "fonts/Satoshi-Bold.woff2", "700"],
-  ["Satoshi", "fonts/Satoshi-Black.woff2", "900"],
-] as const;
 
 const handle = delayRender("fonts");
 const files = getStaticFiles();
