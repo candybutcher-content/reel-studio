@@ -9,6 +9,7 @@ __pycache__/
 projects/
 
 engine/.bundle/
+engine/.preview/
 engine/out/
 engine/public/fonts/
 engine/public/person/
