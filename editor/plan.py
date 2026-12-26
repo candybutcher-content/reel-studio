@@ -40,10 +40,15 @@ def stand_in():
 
 def make_plan(project):
     home = ROOT / "reels" / project.name
-    for name in ("script.txt", "board.json"):
-        if (home / name).exists():
-            project.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(home / name, project / name)
+    mine = load(project / "board.json", {})
+    project.mkdir(parents=True, exist_ok=True)
+    if (home / "script.txt").exists():
+        shutil.copyfile(home / "script.txt", project / "script.txt")
+    if board := load(home / "board.json"):
+        # The look is adjusted in the player, so a fresh plan must not undo it.
+        if "look" in mine:
+            board |= {"look": mine["look"], "style": mine["style"]}
+        save(project / "board.json", board)
     if not (project / "script.txt").exists():
         raise SystemExit(f"write the spoken words in {home / 'script.txt'} first")
     words = guess_words((project / "script.txt").read_text(encoding="utf-8"))

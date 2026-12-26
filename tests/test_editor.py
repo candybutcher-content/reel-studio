@@ -12,7 +12,7 @@ import pytest
 from editor.board import digest, draft, progress, resolve, styled
 from editor.cloud import pack, unpack
 from editor.cut import autocut, check_cut, loud_frames, reach, tighten, timeline, unheard
-from editor.plan import guess_words
+from editor.plan import guess_words, is_plan, make_plan
 from editor.project import ROOT, load
 from editor.render import supervise
 from editor.server import make_server
@@ -280,3 +280,15 @@ def test_reel_boards_match_their_scripts(reel):
     beats, problems = resolve(load(ROOT / "reels" / reel / "board.json"), {"words": ws, "clips": [{"from": 0, "frames": frames, "src": 0}], "frames": frames})
     assert not problems
     assert sum(b["frames"] for b in beats) == frames
+
+
+def test_planning_again_keeps_the_look(tmp_path, monkeypatch):
+    monkeypatch.setattr("editor.plan.ffmpeg", lambda *a: a[-1].write_bytes(b"x"))
+    project = tmp_path / "04-stack"
+    make_plan(project)
+    board = load(project / "board.json")
+    (project / "board.json").write_text(json.dumps({**board, "style": "clay", "look": {"size": 80}}))
+    make_plan(project)
+    again = load(project / "board.json")
+    assert is_plan(project) and again["beats"] == board["beats"]
+    assert (again["style"], again["look"]) == ("clay", {"size": 80})
