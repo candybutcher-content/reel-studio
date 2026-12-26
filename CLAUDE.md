@@ -3,7 +3,7 @@
 One repo for all video work. Each part keeps its own scripts, rules and research; the tools and lessons are common.
 
 Parts:
-- `reels/`: the user's own filmed reels. `reel_rules.md` (rulebook and channel decisions), `reel_plan.md`, `scorecard.md`, `research/` (studied reels), and one folder per reel.
+- `reels/`: the user's own filmed reels. `reel_rules.md` (rulebook and channel decisions), `reel_plan.md`, `ideas.md`, `scorecard.md`, `research/` (studied reels), and one folder per reel.
 - `auto-reels/`: AI-generated reels. `workflows.md` lists the workflows to try. Nothing is built yet.
 - `youtube/`: the HOUR BY HOUR channel. `series_bible.md` (rules and episode queue), `episodes/`, `research/` (niches, reference channels, candidate videos).
 
