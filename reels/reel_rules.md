@@ -2,7 +2,7 @@
 
 The rules every reel follows, for scripts, filming, editing, captions, covers and posting. Built 2026-11-04 from 16 Instagram posts (11 reels watched frame by frame with transcripts, 5 carousels read slide by slide) and 10 GitHub repos over 250 stars, each read in full.
 
-Sources live in `research/`: per-reel notes in `reels/research/<id>.md`, carousel notes in `reels/research/carousels.md`, per-repo notes in `shared/repos/<name>.md`. Every hook template is in `shared/hooks_library.md`.
+Sources: per-reel notes in `reels/research/<id>.md`, carousel notes in `reels/research/carousels.md`, per-repo notes in `shared/repos/<name>.md`. Every hook template is in `shared/hooks_library.md`.
 
 Evidence tags: **[strong]** means several independent sources agree, or there is a measured result. **[some]** means one good source. **[folklore]** means unsourced numbers that everyone repeats; follow the rule but don't trust the number. Channel decisions (DEC-n in the table in section 11) win over this file when they conflict.
 
