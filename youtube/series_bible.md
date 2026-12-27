@@ -50,3 +50,6 @@ Adapted from `shared/repos/youtube-agent-skill.md`. The limits come from that re
 ## Episode queue
 1. Titanic, 2 hours 40 minutes (rendered 2026-11-12).
 2. Chernobyl / Pripyat (teased at the end of ep 1).
+
+Ideas, not decided:
+- Scott's last march back from the South Pole, 1912. A map with a red line that grows day by day would suit it. Look seen in instagram.com/p/DhVffo3H2aa; check the facts from scratch.
