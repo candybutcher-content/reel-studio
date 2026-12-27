@@ -83,6 +83,7 @@ The 100 fill-in prompts in carousel `De616YLEcJ2` are listed in full in `reels/r
 - "I was stuck in 300 view jail for months" (caption hook) [DaN_z9OuWxs]
 - Cold open in the middle of a real moment ("Hey, just checking if you got my invoice...", 6.5M) [De8I3VcjtKq]
 - "Why I started __" / "How long did it take me to succeed in __?" [De616YLEcJ2]
+- "It's 2 AM, and you suddenly decide to __ something unnecessarily beautiful." (text only, over a dark screen, then the result) [DhYMIaRut4v]
 
 ### Reality check
 - "Just because it worked for them doesn't mean it will work for you" / "You're only seeing half the story when it comes to __" / "Nobody posts about this side of __" / "The reality of __ is not what social media makes it look like" / "The truth behind the 'perfect' __ you keep seeing online" [DecyemRmAly]
@@ -106,7 +107,7 @@ From carousel `DepZQzHD9YV` (30, by job), plus the reels:
 ## Visual hooks (first second)
 From `Dd4BNXEPNLB`: slide into frame · quick zoom out · random object as a mic · laptop turn · camera pull back · talk in front of the subject · wired-earphone mic · camera rotate · close-up stack montage · object metaphor · split-screen whiteboard · physical timer countdown · unrelated action while talking · driving and talking · walk towards the camera.
 From the Claude-account winners in claude-content-skills: two known logos joined on frame 0 (Claude + Instagram) · a counter racing up and locking · a glowing cable connecting · a LIVE badge with a news bar · the Claude character dropping in and breaking the headline · hook text typed live inside the real Claude app.
-Others: slow push-in on the face while saying the title [DdTqAFHz-Y0] · meme sound on frame 0 with a labelled `.mp3` card [DdFMe6fuzGA] · title typing in word by word while example thumbnails slide past [Db-zJhiuXP3] · credential label with a hand-drawn arrow [De0mgVbtXE-] · analytics card popping in by 2.7 s [DaN_z9OuWxs] · 3D blocks stacking per spoken word [De1_SdZt527].
+Others: slow push-in on the face while saying the title [DdTqAFHz-Y0] · meme sound on frame 0 with a labelled `.mp3` card [DdFMe6fuzGA] · title typing in word by word while example thumbnails slide past [Db-zJhiuXP3] · credential label with a hand-drawn arrow [De0mgVbtXE-] · analytics card popping in by 2.7 s [DaN_z9OuWxs] · 3D blocks stacking per spoken word [De1_SdZt527] · bad version wiped into good version in the same shot, with a step counter 1/6 to 6/6 and a number climbing [Dha4nHfovpc, and DhcaMqDBh1S with 1/11 to 11/11, which shows the finished shot first] · a size counter racing up while blocks pile up to match it [DgsnxjtPEEG] · a phone filming a laptop, slowly pushing in until the edit on its screen fills the frame [Dg70NR1yDQv, DhVZ0i4i5SU] · match cut: different round objects at the same spot and size, one per beat [DhVffo3H2aa] · footage turning into two-colour print dots or letters [DhVffo3H2aa].
 
 ## Repo hook pattern lists (for reference)
 - **Anil-matcha clip scoring:** hook, emotional peak, opinion bomb, revelation, conflict, quotable line, story peak, practical value. Openers like "Nobody talks about...", "I was completely wrong about...".
